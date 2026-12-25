@@ -156,6 +156,39 @@ def check_pipeline(folder: Path, out: Path, align: str):
     if "CONTOUR_VS_BOUNDARY_TONE" in df:
         chk = df["CONTOUR_VS_BOUNDARY_TONE"].astype(str).str.contains("check").sum()
         log("INFO", tr('contour vs boundary tone'), tr("{chk} file(s) marked 'check' (look at them in Praat)", chk=chk))
+    check_validate_hand(out, df)
+
+
+def check_validate_hand(out: Path, df):
+    """modules.validate_hand on a synthetic hand CSV made from the run: the boundaries are moved
+    by 10 ms, F0 is copied, the contour labels are copied, and the first token gets an F0 typo
+    (one octave down) that the checks must flag."""
+    from .validate_hand import run as validate_run
+    import pandas as pd
+    try:
+        t = df[df["FINAL_SYLLABLE_START"].notna() & df["F0_ONSET_HZ"].notna()].copy()
+        if t.empty:
+            log("SKIP", tr('validation against hand measurements'), tr('no token with a final syllable and F0'))
+            return
+        hand = pd.DataFrame({"TOKEN_ID": t["TOKEN_ID"], "SENTENCE_ID": t["SENTENCE_ID"],
+                             "SYLL_START_S": t["FINAL_SYLLABLE_START"] + 0.010, "SYLL_END_S": t["FINAL_SYLLABLE_END"] - 0.010,
+                             "F0_START_HZ": t["F0_ONSET_HZ"], "F0_END_HZ": t["F0_OFFSET_HZ"],
+                             "CONTOUR_HAND": t["CONTOUR_CLASS"], "NOTE": ""})
+        hand.iloc[0, hand.columns.get_loc("F0_START_HZ")] = float(hand.iloc[0]["F0_START_HZ"]) / 2
+        hand_csv = out / "validation_hand_selftest.csv"
+        hand.to_csv(hand_csv, index=False, encoding=CSV_ENCODING)
+        res = validate_run(out, hand_csv, out / "validation_hand_selftest", quiet=True)
+        s = res["summary"]
+        s = s[s.GROUP == "ALL"].set_index("MEASURE")["VALUE"]
+        start_ms = s[tr('{name}: median |hand - tool| (ms)', name=tr('final-syllable start'))]
+        agree = s[tr('contour, 5 classes: agreement')]
+        flagged = bool(((res["checks"].CHECK == "F0_START_GAP") & (res["checks"].TOKEN_ID == hand.iloc[0]["TOKEN_ID"])).any())
+        ok = abs(start_ms - 10) < 0.5 and agree == 1 and flagged
+        log("PASS" if ok else "FAIL", tr('validation against hand measurements'),
+            tr('{n} token(s): start difference {start_ms:.1f} ms, contour agreement {agree:.0%}, F0 typo flagged: {flagged}',
+               n=len(hand), start_ms=start_ms, agree=agree, flagged=flagged))
+    except Exception:
+        log("FAIL", tr('validation against hand measurements'), traceback.format_exc()[-600:])
 
 
 def main():
