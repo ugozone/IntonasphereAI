@@ -1,9 +1,10 @@
 # ftobi_full_check.praat
 #
 # Author:       Jamike Ugochukwu Okoroji
+# Status:       PhD student
 # Department:   Department of Modern Languages and Classics
 # University:   The University of Alabama
-# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
 # Year:         2026
 #
 # FULL hand correction of each token's F_ToBI TextGrid:

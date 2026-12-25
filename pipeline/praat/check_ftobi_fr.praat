@@ -1,9 +1,10 @@
 # check_ftobi_fr.praat  —  IntonaSphere AI (version française de check_ftobi.praat)
 #
 # Auteur :      Jamike Ugochukwu Okoroji
+# Statut :      Doctorant
 # Département : Department of Modern Languages and Classics
 # Université :  The University of Alabama
-# Thèse :       Prosodic Variation of Interrogatives in the French PFC Corpus
+# Thèse :       Prosodic Variation of Interrogatives in the French PFC Corpus (en cours)
 # Année :       2026
 #
 # Ouvre une à une chaque proposition F_ToBI automatique avec son son, pour qu'un annotateur

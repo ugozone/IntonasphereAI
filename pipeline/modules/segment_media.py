@@ -2,6 +2,13 @@
 IntonaSphere AI - cut a long recording (audio or video) into one clip per phrase
 ================================================================================
 
+Author:       Jamike Ugochukwu Okoroji
+Status:       PhD student
+Department:   Department of Modern Languages and Classics
+University:   The University of Alabama
+Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
+Year:         2026
+
 Turns a film, interview or reading into a folder the analysis pipeline can use
 directly: one WAV per phrase + a .txt with the same name holding its words.
 

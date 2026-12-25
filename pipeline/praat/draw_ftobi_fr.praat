@@ -1,9 +1,10 @@
 # draw_ftobi_fr.praat  -  IntonaSphere AI (version française de draw_ftobi.praat)
 #
 # Auteur :      Jamike Ugochukwu Okoroji
+# Statut :      Doctorant
 # Département : Department of Modern Languages and Classics
 # Université :  The University of Alabama
-# Thèse :       Prosodic Variation of Interrogatives in the French PFC Corpus
+# Thèse :       Prosodic Variation of Interrogatives in the French PFC Corpus (en cours)
 # Année :       2026
 #
 # Dessine la figure F_ToBI dans la fenêtre Picture de Praat : la courbe de F0 de Praat (même plage

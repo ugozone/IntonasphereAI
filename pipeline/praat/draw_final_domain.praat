@@ -1,9 +1,10 @@
 # draw_final_domain.praat  -  IntonaSphere AI
 #
 # Author:       Jamike Ugochukwu Okoroji
+# Status:       PhD student
 # Department:   Department of Modern Languages and Classics
 # University:   The University of Alabama
-# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
 # Year:         2026
 #
 # Draws the final-domain figure in Praat's Picture window, measured by Praat itself:

@@ -3,9 +3,10 @@ IntonaSphere AI - token list for the full hand correction of F_ToBI (praat/ftobi
 ===================================================================================================
 
 Author:       Jamike Ugochukwu Okoroji
+Status:       PhD student
 Department:   Department of Modern Languages and Classics
 University:   The University of Alabama
-Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus
+Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
 Year:         2026
 
 Writes ftobi_check_list.tsv in the results folder of a run: one row per token used for tune choice
