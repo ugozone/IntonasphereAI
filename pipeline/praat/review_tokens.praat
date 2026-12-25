@@ -1,4 +1,11 @@
 # review_tokens.praat  —  IntonaSphere AI
+#
+# Author:       Jamike Ugochukwu Okoroji
+# Department:   Department of Modern Languages and Classics
+# University:   The University of Alabama
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus
+# Year:         2026
+#
 # Opens, one at a time, the tokens listed by  python3 -m modules.review_list  (review_list.tsv):
 # the recording with the TextGrid the run used, zoomed to the end of the sentence, with the
 # pitch range set to 50-500 Hz so that low and creaky endings are visible.

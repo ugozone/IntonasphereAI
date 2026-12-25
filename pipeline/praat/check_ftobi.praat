@@ -1,4 +1,11 @@
 # check_ftobi.praat  —  IntonaSphere AI
+#
+# Author:       Jamike Ugochukwu Okoroji
+# Department:   Department of Modern Languages and Classics
+# University:   The University of Alabama
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus
+# Year:         2026
+#
 # Opens each automatic F_ToBI proposal with its sound, one at a time, so a trained
 # annotator can correct it. Corrections are saved as <stem>_checked.TextGrid next to
 # the proposal; the proposal itself is never overwritten. Already-checked files are
