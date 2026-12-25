@@ -10,11 +10,19 @@ One package with everything; it replaces all earlier zips.
 | `python3 -m modules.compare_runs --a O1 --b O2` | Compares two runs (e.g. your TextGrids vs. `--realign`): boundary differences in ms, cue differences, contour and nuclear agreement with kappa. |
 | `python3 -m modules.selftest --folder test_data` | Tests the installation on your computer. |
 | `python3 -m modules.validate_ftobi --auto O/ftobi --checked O/ftobi` | Measures agreement between the F_ToBI proposals and an annotator's corrections. |
+| `python3 -m modules.validate_hand --results O --hand validation_hand.csv` | Compares the tool with hand measurements of a validation sample: boundary differences in ms, F0 differences in semitones, contour agreement with kappa (5 and 3 classes), and checks for likely entry errors before the figures are reported. |
 | `python3 -m modules.segment_media --media film.mp4 --srt film.srt --out F` | Cuts a long recording (audio or video) into one WAV + .txt per phrase, ready for `run_all`. Times from a CSV, subtitles, a TextGrid, an IntonaSphere transcript, or speech recognition. |
 | `python3 -m modules.run_all ... --measure both` | Also measures the whole phrase (PHRASE_* columns: onset, offset, max, min, mean, range, change, slope), not only the final syllable. |
 | `python3 -m modules.coding_table --results R1 R2 --design d.csv --corrections c.csv --out t.xlsx` | Builds one coding table from one or more runs: study design + measures + semitone formulas, values to check in Praat in orange, hand corrections in blue and logged. `--design-by question` for PFC. |
 | `python3 install.py [--lang en|fr] [--yes] [--with-asr]` | Installs everything in English or French, remembers the language for every command, runs the self-test. Any command takes `--lang en` or `--lang fr`. |
 | Praat: `praat/verify_final_domain.praat`, `draw_final_domain.praat`, `draw_ftobi.praat`, `check_ftobi.praat` (French: `*_fr.praat`) | Re-measure the values in Praat, draw both graphs in Praat, and correct the F_ToBI proposals. |
+
+## Added on 24 December 2026: validation against hand measurements
+
+- **`modules.validate_hand`:** matches a hand-measurement CSV to the results by `TOKEN_ID` and reports the final-syllable boundary differences, the F0 differences at the syllable start and end, and contour agreement with Cohen's kappa, for the whole sample and for each sentence, with the confusion table and the agreement between the ear's label and the track's label in the notes. Writes `validation_hand_report.txt`, `validation_hand_compare.xlsx` and `.csv`. See README.md, "Validating against hand measurements".
+- **Checks before reporting:** a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart, tokens missing from the results, no syllable or contour label; F0 at the speaker's floor and tokens with no measurable F0 for information. They flag only; the hand CSV is never changed.
+- **Self-test:** a new step runs `validate_hand` on a synthetic hand CSV made from the test run and checks that a planted F0 typo is flagged.
+- **French:** every new message is in `messages/fr.json`; the French README has the same section.
 
 ## Added on 1 November 2026: English or French
 
