@@ -291,6 +291,70 @@ Remarques :
 - **Fichiers CSV :** ils sont enregistrés en UTF-8 avec une marque d'ordre des octets, pour qu'Excel sous Windows affiche correctement les accents et les symboles de l'API.
 - **Scripts Praat :** ils fonctionnent de la même façon dans Praat pour Windows. Dans les formulaires, vous pouvez coller les chemins avec `\` ou `/`.
 
+## Les scripts Praat et comment les ouvrir depuis le Terminal
+
+Tous les scripts sont dans `praat/`. Chacun a une version française qui se termine par `_fr.praat`, sauf `review_tokens` et `ftobi_full_check`.
+
+| Script | Ce qu'il fait | Ce qu'il lit |
+|---|---|---|
+| `ftobi_full_check.praat` | Correction complète à la main des tiers F_ToBI et des frontières des mots, des syllabes et des sons, token par token, sur des copies enregistrées dans `ftobi_hand/` | `ftobi_check_list.tsv` (créé par `modules.ftobi_check_list`) |
+| `review_tokens.praat` | Vérifie les tokens listés et écrit votre décision (Include, Tune only, Exclude, ...) | `review_list.tsv` (créé par `modules.review_list`) |
+| `check_ftobi.praat` | Ouvre chaque proposition F_ToBI avec son son et enregistre votre correction sous `<nom>_checked.TextGrid` | le dossier `ftobi/` d'une exécution |
+| `draw_ftobi.praat` | Dessine la figure F_ToBI (courbe de F0 au-dessus des tiers) et l'enregistre en PNG à 300 dpi | `ftobi/` (propositions ou fichiers `_checked`) |
+| `draw_final_domain.praat` | Dessine la figure du domaine final mesurée par Praat lui-même et l'enregistre en PNG à 300 dpi | `final_domain_praat_check.csv` et `x_cues.TextGrid` |
+| `verify_final_domain.praat` | Mesure à nouveau dans Praat chaque valeur de la syllabe finale et la place à côté de celle d'IntonaSphere | `final_domain_praat_check.csv` |
+
+**Ouvrir un script depuis le Terminal.** Le script s'ouvre dans une fenêtre de script Praat ; cliquez sur **Run** (ou **Ctrl/Cmd + R**). Praat doit d'abord être installé (praat.org).
+
+macOS (Terminal) :
+
+```bash
+cd ~/IntonasphereAI/pipeline
+open -a Praat praat/check_ftobi_fr.praat
+```
+
+Si Praat n'est pas dans `Applications`, ou si `open -a` ne le trouve pas, appelez-le par son chemin complet :
+
+```bash
+/Applications/Praat.app/Contents/MacOS/Praat --open praat/check_ftobi_fr.praat
+```
+
+Windows (PowerShell). Remplacez le chemin par celui de votre `Praat.exe` (souvent le Bureau ou `C:\Program Files\Praat`) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+& "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi_fr.praat
+```
+
+Windows (Invite de commandes) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+start "" "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi_fr.praat
+```
+
+Remplacez `check_ftobi_fr.praat` par le script voulu.
+
+**`ftobi_full_check.praat` fait exception :** il lit `ftobi_check_list.tsv` dans son propre dossier ; copiez-le donc dans le dossier de résultats et ouvrez-le là. macOS :
+
+```bash
+cd ~/IntonasphereAI/pipeline
+python3 -m modules.ftobi_check_list --out ~/Desktop/pfc_results --folder ~/Desktop/pfc_all
+cp praat/ftobi_full_check.praat ~/Desktop/pfc_results/
+open -a Praat ~/Desktop/pfc_results/ftobi_full_check.praat
+```
+
+Windows (PowerShell) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+python -m modules.ftobi_check_list --out "~/Desktop/pfc_results" --folder "~/Desktop/pfc_all"
+copy praat\ftobi_full_check.praat $HOME\Desktop\pfc_results\
+& "C:\Program Files\Praat\Praat.exe" --open $HOME\Desktop\pfc_results\ftobi_full_check.praat
+```
+
+Gardez une copie de `ftobi_hand/` en lieu sûr : il contient vos corrections à la main.
+
 ## Vérifier les résultats dans Praat
 
 - **F_ToBI :** lancez `praat/check_ftobi_fr.praat` sur `outputs/ftobi`, corrigez chaque fichier et enregistrez-le sous `*_checked.TextGrid`. Lancez ensuite `validate_ftobi`.
