@@ -99,6 +99,11 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
         first_pass_by_sex: bool = True, realign: bool = False, measure_domain: str = "final") -> pd.DataFrame:
     cfg = cfg or FToBIConfig()
     folder, out = Path(folder), Path(out)
+    ftobi_note = ""
+    if ftobi and not (language or "fra-FR").lower().startswith("fra"):
+        ftobi = False                      # F_ToBI categories describe French intonation only
+        ftobi_note = f"off: F_ToBI describes French; alignment language is {language}"
+        print(tr('F_ToBI is off: its categories describe French, and the alignment language is {language}. The final-domain cues and contour classes are still computed.', language=language))
     fd_dir, ft_dir, al_dir = out / "final_domain", out / "ftobi", out / "aligned"
     _check_outputs_writable(out, fd_dir, ft_dir)
     t0 = time.time()
@@ -241,6 +246,7 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
     all_df = all_df[[c for c in first if c in all_df.columns] + [c for c in all_df.columns if c not in first]]
     params = [{"STEP": "run", "PARAMETER": "alignment mode", "VALUE": align + (" + realign (every file aligned with WebMAUS)" if realign else "")},
               {"STEP": "run", "PARAMETER": "WebMAUS language", "VALUE": language},
+              *([{"STEP": "run", "PARAMETER": "F_ToBI", "VALUE": ftobi_note}] if ftobi_note else []),
               {"STEP": "pitch", "PARAMETER": "engine", "VALUE": "Praat (Parselmouth)" if HAVE_PARSELMOUTH else "built-in"},
               {"STEP": "pitch", "PARAMETER": "range", "VALUE": f"fixed {fixed_range}" if fixed_range else
                f"two-pass adaptive (De Looze & Hirst 2008): floor 0.75 x Q25, ceiling 1.5 x Q75 of pass-1 F0, "
@@ -308,7 +314,7 @@ def main():
     ap.add_argument("--slope-threshold", type=float, default=1.5)
     ap.add_argument("--pitch-range", nargs=2, type=float, metavar=("FLOOR", "CEILING"))
     ap.add_argument("--language", default="fra-FR",
-                    help=tr("WebMAUS alignment language (default fra-FR); the language of messages is --lang"))
+                    help=tr("alignment language for WebMAUS and speech recognition, e.g. fra-FR (default), deu-DE, spa-ES; F_ToBI runs only for French; the language of messages is --lang"))
     ap.add_argument("--asr-model", default="small")
     ap.add_argument("--svg", action="store_true")
     ap.add_argument("--speakers", default=None, help=tr('speaker table (.xlsx or .csv): Speaker code, Site, Country, Region, Sex, Age'))

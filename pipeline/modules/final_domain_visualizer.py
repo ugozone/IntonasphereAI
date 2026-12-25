@@ -656,8 +656,10 @@ def final_vowel_coverage(tg_in, syl: Interval, t_f0, f0) -> Dict:
     mau = tg_in.get("MAU") if tg_in is not None else None
     if mau is None:
         return out
-    vowels = {"i", "e", "E", "a", "A", "O", "o", "u", "y", "2", "9", "@", "e~", "a~", "o~", "9~"}
-    ipa_v = set("ieɛaɑɔouyøœə")
+    vowels = {"i", "e", "E", "a", "A", "O", "o", "u", "y", "2", "9", "@", "e~", "a~", "o~", "9~",
+              # German (deu-DE) SAMPA; Spanish (spa-ES) vowels a e i o u are already above
+              "a:", "e:", "E:", "i:", "o:", "u:", "y:", "2:", "I", "U", "Y", "6", "aI", "aU", "OY"}
+    ipa_v = set("ieɛaɑɔouyøœəɪʊʏɐ")
     vs = [iv for iv in mau.intervals if iv.start >= syl.start - 1e-4 and iv.end <= syl.end + 1e-4
           and (iv.label.strip() in vowels or any(ch in ipa_v for ch in iv.label))]
     if not vs:

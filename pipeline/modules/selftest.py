@@ -157,6 +157,41 @@ def check_pipeline(folder: Path, out: Path, align: str):
         chk = df["CONTOUR_VS_BOUNDARY_TONE"].astype(str).str.contains("check").sum()
         log("INFO", tr('contour vs boundary tone'), tr("{chk} file(s) marked 'check' (look at them in Praat)", chk=chk))
     check_validate_hand(out, df)
+    check_languages()
+
+
+def check_languages():
+    """Other alignment languages: speech-recognition code, PFC text only for French, and the
+    final-vowel check recognising German and Spanish vowels (no network, no corpus data)."""
+    try:
+        from .auto_align import asr_language, is_french, get_text
+        from .final_domain_visualizer import final_vowel_coverage
+        import numpy as np
+        ok = asr_language("fra-FR") == "fr" and asr_language("deu-DE") == "de" and asr_language("spa-ES") == "es" \
+            and asr_language("xxx-XX") is None and is_french("fra-FR") and not is_french("deu-DE")
+        tmp = Path(__import__("tempfile").mkdtemp())
+        wav = tmp / "abc1tw1.wav"
+        wav.write_bytes(b"")
+        pfc_fr = get_text(wav, "pfc", "small", "fra-FR")[1] == "pfc_texte_lu"
+        pfc_de = get_text(wav, "pfc", "small", "deu-DE") == ("", "")
+        class _Iv:
+            def __init__(self, s, e, l): self.start, self.end, self.label = s, e, l
+        class _Tier:
+            def __init__(self, ivs): self.intervals = ivs
+        class _TG:
+            def __init__(self, ivs): self.t = _Tier(ivs)
+            def get(self, name): return self.t if name == "MAU" else None
+        t = np.arange(0, 0.5, 0.01)
+        f0 = np.where(t < 0.3, 120.0, np.nan)
+        found = []
+        for lab in ("I", "a:", "e"):                    # German lax, German long, Spanish
+            cov = final_vowel_coverage(_TG([_Iv(0.0, 0.1, "b"), _Iv(0.1, 0.5, lab)]), _Iv(0.0, 0.5, "x"), t, f0)
+            found.append(cov["FINAL_VOWEL"] == lab)
+        ok = ok and pfc_fr and pfc_de and all(found)
+        log("PASS" if ok else "FAIL", tr('other languages'),
+            tr('speech-recognition codes, PFC text for French only, German and Spanish final vowels: {value}', value=ok))
+    except Exception:
+        log("FAIL", tr('other languages'), traceback.format_exc()[-600:])
 
 
 def check_validate_hand(out: Path, df):
