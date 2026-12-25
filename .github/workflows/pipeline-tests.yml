@@ -35,6 +35,7 @@ jobs:
           python tests/test_review_list.py
           python tests/test_rescue.py
           python tests/test_align_cache.py
+          python tests/test_ftobi_check_list.py
       - name: Translations complete (pipeline and app)
         run: |
           python tools/check_translations.py

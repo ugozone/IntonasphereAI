@@ -242,6 +242,21 @@ Some decisions need your ears and eyes. A script opens those tokens in Praat one
 3. For each token, choose **Include**, **Tune only** (the ending can be labelled but not measured), **Exclude**, **TextGrid corrected** (after moving a boundary in the editor; the TextGrid is saved and a copy of the original kept in `outputs/review_backups/`), **Cut the noise after the last word** (when the file goes on after the sentence with breath or room noise: drag the end of the last word to where the voice stops, then choose this; the recording and the TextGrid are cut 0.05 s after that point, after copies of both are saved in `outputs/review_backups/`), or **Not sure**, add a note if you like, and click **Save & next**. **Stop** ends the session; run the script again later to continue where you stopped.
 4. Then update the decisions with `python -m modules.selection --results outputs/intonasphere_results.xlsx`, or run `run_all` again (same `--out`) if you corrected a TextGrid.
 
+### Correcting the F_ToBI annotation and the alignment by hand
+
+Every token used for tune choice is corrected by hand: tones, break indices, AP / ip / IP and the word, syllable and phone boundaries. The script works on copies, so the program's proposals are kept and a new run cannot erase your work.
+
+1. Make the token list (in Terminal, in the `pipeline` folder), with your results folder and the folder of the recordings:
+
+   ```bash
+   python -m modules.ftobi_check_list --out outputs --folder data/wavs
+   ```
+
+   It writes `outputs/ftobi_check_list.tsv`: the tokens with `USE_FOR_TUNE = yes`, in the order Q1, Q2, Q3, S4.
+2. Copy `praat/ftobi_full_check.praat` into the results folder, next to `ftobi_check_list.tsv`. In Praat: **Open → Open Praat script…**, then **Run**, and choose a sentence (or all).
+3. Each token opens with its sound and its F_ToBI tiers (1 tones, 2 words, 3 breaks, 4 AP, 5 ip, 6 IP, 7 syllables, 8 phones), with the speaker's pitch range. Correct the tiers in the editor, then click **Done, next**, **Cannot label**, or **Stop for now**. Every button saves your copy first; **Stop for now** reopens the same token next time.
+4. Your corrected TextGrids are in `outputs/ftobi_hand/` (`<name>_ftobi_hand.TextGrid`), and `outputs/ftobi_hand/ftobi_full_log.csv` lists the finished tokens. The pipeline never writes to `ftobi_hand/`; keep a backup of it.
+
 ## The separate commands still work
 
 | Command | Does |

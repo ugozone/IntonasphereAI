@@ -242,6 +242,21 @@ Certaines décisions demandent l'oreille et l'œil. Un script ouvre ces énoncé
 3. Pour chaque énoncé, choisissez **Include**, **Tune only** (la fin peut être annotée mais pas mesurée), **Exclude**, **TextGrid corrected** (après avoir déplacé une frontière dans l'éditeur ; le TextGrid est enregistré et une copie de l'original est gardée dans `outputs/review_backups/`), **Cut the noise after the last word** (quand le fichier continue après la phrase avec du souffle ou du bruit : faites glisser la fin du dernier mot jusqu'à l'endroit où la voix s'arrête, puis choisissez cette option ; l'enregistrement et le TextGrid sont coupés 0,05 s après ce point, après sauvegarde d'une copie des deux dans `outputs/review_backups/`) ou **Not sure**, ajoutez une note si vous le souhaitez, puis cliquez sur **Save & next**. **Stop** met fin à la séance ; relancez le script plus tard pour reprendre là où vous vous êtes arrêté.
 4. Mettez ensuite les décisions à jour avec `python -m modules.selection --results outputs/intonasphere_results.xlsx`, ou relancez `run_all` (même `--out`) si vous avez corrigé un TextGrid.
 
+### Corriger à la main l'annotation F_ToBI et l'alignement
+
+Chaque token retenu pour le choix de la mélodie est corrigé à la main : tons, indices de frontière, AP / ip / IP et frontières des mots, des syllabes et des sons. Le script travaille sur des copies : les propositions du programme sont conservées et une nouvelle exécution ne peut pas effacer votre travail.
+
+1. Créez la liste des tokens (dans le Terminal, dans le dossier `pipeline`), avec votre dossier de résultats et le dossier des enregistrements :
+
+   ```bash
+   python -m modules.ftobi_check_list --out outputs --folder data/wavs
+   ```
+
+   Elle crée `outputs/ftobi_check_list.tsv` : les tokens avec `USE_FOR_TUNE = yes`, dans l'ordre Q1, Q2, Q3, S4.
+2. Copiez `praat/ftobi_full_check.praat` dans le dossier de résultats, à côté de `ftobi_check_list.tsv`. Dans Praat : **Open → Open Praat script…**, puis **Run**, et choisissez une phrase (ou toutes).
+3. Chaque token s'ouvre avec son son et ses tiers F_ToBI (1 tones, 2 words, 3 breaks, 4 AP, 5 ip, 6 IP, 7 syllables, 8 phones), avec la plage de F0 du locuteur. Corrigez les tiers dans l'éditeur, puis cliquez sur **Done, next**, **Cannot label** ou **Stop for now**. Chaque bouton enregistre d'abord votre copie ; **Stop for now** rouvre le même token la fois suivante.
+4. Vos TextGrids corrigés sont dans `outputs/ftobi_hand/` (`<nom>_ftobi_hand.TextGrid`), et `outputs/ftobi_hand/ftobi_full_log.csv` liste les tokens terminés. Le pipeline n'écrit jamais dans `ftobi_hand/` ; gardez-en une copie de sauvegarde.
+
 ## Les commandes séparées fonctionnent toujours
 
 | Commande | Rôle |
