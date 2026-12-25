@@ -96,5 +96,5 @@ If you use the pipeline's automatic alignment, please also cite WebMAUS: Kisler,
 
 ## License
 
-IntonaSphere AI is released under the [MIT License](LICENSE). © 2026 Jamike Ugochukwu Okoroji. You may use, modify and share the code, provided the copyright notice and licence text are kept. Corpus recordings and metadata (e.g. PFC) are not part of this repository and remain under their own terms.
+IntonaSphere AI is released under the [MIT License](LICENSE). © 2026 Jamike Ugochukwu Okoroji. You may use, modify and share the code, provided the copyright notice and licence text are kept. Corpus recordings and metadata (e.g. PFC) are not part of this repository and remain under their own terms. For the planned data deposit of the LSA 2027 study (pending the PFC team's permission), see [`DATA.md`](DATA.md).
 

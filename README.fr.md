@@ -98,4 +98,4 @@ Si vous utilisez l'alignement automatique de la chaîne, citez aussi WebMAUS : K
 
 ## Licence
 
-IntonaSphere AI est distribué sous [licence MIT](LICENSE). © 2026 Jamike Ugochukwu Okoroji. Vous pouvez utiliser, modifier et partager le code, à condition de conserver la mention de droit d'auteur et le texte de la licence. Les enregistrements et métadonnées de corpus (p. ex. PFC) ne font pas partie de ce dépôt et restent soumis à leurs propres conditions.
+IntonaSphere AI est distribué sous [licence MIT](LICENSE). © 2026 Jamike Ugochukwu Okoroji. Vous pouvez utiliser, modifier et partager le code, à condition de conserver la mention de droit d'auteur et le texte de la licence. Les enregistrements et métadonnées de corpus (p. ex. PFC) ne font pas partie de ce dépôt et restent soumis à leurs propres conditions. Pour le dépôt de données prévu de l'étude LSA 2027 (en attente de l'accord de l'équipe PFC), voir [`DATA.fr.md`](DATA.fr.md).

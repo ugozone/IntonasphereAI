@@ -184,6 +184,21 @@ python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
 - **Vérifications avant de publier les chiffres** (feuille CHECKS) : une étiquette de contour enregistrée qui diffère de l'étiquette `ear:` de la note, une F0 manuelle à plus de 3 ST de celle de l'outil (`--f0-flag` ; faute de frappe, erreur d'octave ou autre point de mesure), un énoncé absent des résultats, une syllabe ou une étiquette de contour manquante. Une F0 au plancher du locuteur et les énoncés sans F0 mesurable sont listés pour information. Rien n'est modifié : revérifiez un énoncé signalé avec `praat/open_validation_token_fr.praat` (choisi dans une liste ; il ouvre le son, votre TextGrid et la plage du locuteur, centrés sur la syllabe finale), corrigez vous-même le CSV manuel et relancez la commande.
 - Sorties, à côté du CSV manuel (ou dans `--out`) : `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) et `validation_hand_compare.csv`. `--ms` et `--st` changent les tolérances.
 
+## Préparer un dépôt de données
+
+`data_deposit` construit sur votre ordinateur les dossiers à déposer comme jeu de données à côté de l'enregistrement du logiciel. Il n'envoie rien : vérifiez les dossiers, obtenez l'accord des propriétaires du corpus, puis déposez chaque dossier comme un enregistrement distinct.
+
+```bash
+python3 -m modules.data_deposit --results ~/Desktop/pfc_results --audio ~/Desktop/pfc_all \
+    --hand ~/Desktop/pfc_results/validation_hand/validation_hand.csv \
+    --sample ~/Desktop/pfc_results/validation_sample_seed2027.csv --out ~/Desktop/pfc_deposit
+```
+
+- `open/` : le TextGrid sur lequel chaque énoncé a été mesuré (sa source, WebMAUS ou le vôtre, est dans `MANIFEST.csv`), les TextGrids d'indices, les TextGrids F_ToBI, l'échantillon de validation et, par énoncé, le début et la fin de la syllabe finale, la F0 au début et à la fin et l'étiquette de contour, par l'outil (`_TOOL`) et à la main (`_HAND`). La colonne `NOTE` des mesures manuelles est laissée de côté.
+- `audio/` : les extraits de phrases analysés (les WAV des résultats, et non les enregistrements complets), prévus en accès restreint (`--audio-access`) ; `--no-audio` les laisse de côté.
+- Chaque dossier reçoit un `README.md`, un `LICENSE.txt` (CC BY-NC 4.0 par défaut, `--license`), un `MANIFEST.csv` avec le SHA-256 de chaque fichier et un `zenodo_metadata.json`. `--corpus-citation` fixe la référence du corpus ; les fichiers nommés dans les résultats mais introuvables sont listés dans `missing_files.txt`.
+- Choisissez un nouveau dossier `--out` vide, hors du dépôt Git : le dépôt de données contient des données de corpus.
+
 ## Autres langues
 
 Les étapes de mesure ne dépendent pas du français : la recherche de la syllabe finale, la plage de F0 en deux passes, les indices, les classes de contour et les vérifications fonctionnent de la même façon pour toute langue. Choisissez la langue d'alignement avec `--language` :
