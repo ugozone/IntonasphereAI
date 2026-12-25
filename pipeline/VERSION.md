@@ -18,6 +18,14 @@ One package with everything; it replaces all earlier zips.
 | Praat: `praat/verify_final_domain.praat`, `draw_final_domain.praat`, `draw_ftobi.praat`, `check_ftobi.praat` (French: `*_fr.praat`) | Re-measure the values in Praat, draw both graphs in Praat, and correct the F_ToBI proposals. |
 | Praat: `praat/validation_hand_measurements.praat`, `open_validation_token.praat` (French: `*_fr.praat`) | Measure a validation sample by hand, blind to the tool, for `validate_hand`; reopen any measured token to re-check it. |
 
+## Added on 25 December 2026: other languages
+
+- **`--language`** now sets speech recognition as well as WebMAUS (e.g. `deu-DE`, `spa-ES`); before, speech recognition was always French. See README.md, "Other languages".
+- **PFC sentence lookup** by file name is used only when the language is French.
+- **F_ToBI is switched off** for other languages, since its categories describe French; the PARAMETERS sheet records it. The final-domain cues and contour classes are still computed.
+- **Final-vowel check:** German vowels (long, lax, diphthongs) added beside the French ones; Spanish vowels were already covered. The backup syllabifier knows them too.
+- **Self-test:** a new step checks the language codes, the French-only PFC lookup and the German and Spanish final vowels.
+
 ## Added on 24 December 2026: validation against hand measurements
 
 - **`modules.validate_hand`:** matches a hand-measurement CSV to the results by `TOKEN_ID` and reports the final-syllable boundary differences, the F0 differences at the syllable start and end, and contour agreement with Cohen's kappa, for the whole sample and for each sentence, with the confusion table and the agreement between the ear's label and the track's label in the notes. Writes `validation_hand_report.txt`, `validation_hand_compare.xlsx` and `.csv`. See README.md, "Validating against hand measurements".

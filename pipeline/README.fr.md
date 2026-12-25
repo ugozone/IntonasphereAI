@@ -184,6 +184,21 @@ python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
 - **Vérifications avant de publier les chiffres** (feuille CHECKS) : une étiquette de contour enregistrée qui diffère de l'étiquette `ear:` de la note, une F0 manuelle à plus de 3 ST de celle de l'outil (`--f0-flag` ; faute de frappe, erreur d'octave ou autre point de mesure), un énoncé absent des résultats, une syllabe ou une étiquette de contour manquante. Une F0 au plancher du locuteur et les énoncés sans F0 mesurable sont listés pour information. Rien n'est modifié : revérifiez un énoncé signalé avec `praat/open_validation_token_fr.praat` (choisi dans une liste ; il ouvre le son, votre TextGrid et la plage du locuteur, centrés sur la syllabe finale), corrigez vous-même le CSV manuel et relancez la commande.
 - Sorties, à côté du CSV manuel (ou dans `--out`) : `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) et `validation_hand_compare.csv`. `--ms` et `--st` changent les tolérances.
 
+## Autres langues
+
+Les étapes de mesure ne dépendent pas du français : la recherche de la syllabe finale, la plage de F0 en deux passes, les indices, les classes de contour et les vérifications fonctionnent de la même façon pour toute langue. Choisissez la langue d'alignement avec `--language` :
+
+```bash
+python3 -m modules.run_all --folder data/wavs --out outputs --language spa-ES
+```
+
+- `--language` prend un code WebMAUS, par ex. `fra-FR` (par défaut), `deu-DE` (allemand), `spa-ES` (espagnol), `ita-IT`, `eng-US`. La reconnaissance de la parole utilise la même langue.
+- Donnez à chaque enregistrement un fichier `.txt` avec les mots prononcés, ou vos propres TextGrids (WebMAUS, MFA, SPPAS) avec un tier de syllabes. La recherche des phrases PFC par nom de fichier ne sert que pour le français.
+- **F_ToBI est désactivé** pour les autres langues, car ses catégories décrivent le français ; la feuille PARAMETERS l'indique. Les indices et les classes de contour sont quand même calculés.
+- La vérification de la voyelle finale (craquement, F0 sous le plancher) reconnaît les voyelles du français, de l'allemand et de l'espagnol. Pour une autre langue, vérifiez la colonne `FINAL_VOWEL`.
+- Si WebMAUS ne peut pas construire le tier de syllabes, le découpage de secours suit les règles d'attaque du français : vérifiez le tier MAS dans Praat.
+- Les seuils (comme la pente de 1,5 ST/s) ont été validés sur le français. Avant de publier des résultats pour une autre langue, mesurez un échantillon à la main et lancez `validate_hand` (voir plus haut). Le script Praat de mesure manuelle nomme les phrases PFC : remplacez-les par les vôtres.
+
 ## Plage de F0 (comment la F0 est détectée)
 
 La plage est fixée en deux passes, d'après De Looze & Hirst (2008) :

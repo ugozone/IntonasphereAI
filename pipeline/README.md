@@ -183,6 +183,21 @@ python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
 - **Checks before you report the figures** (sheet CHECKS): a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart (`--f0-flag`; a typo, an octave error or another measuring point), a token missing from the results, no syllable or no contour label. F0 at the speaker's floor and tokens with no measurable F0 are listed for information. Nothing is changed: re-check a flagged token with `praat/open_validation_token.praat` (pick it from a list; it opens the sound, your TextGrid and the speaker's range, zoomed on the final syllable), correct the hand CSV yourself and run the command again.
 - Output, next to the hand CSV (or `--out`): `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) and `validation_hand_compare.csv`. `--ms` and `--st` change the tolerances.
 
+## Other languages
+
+The measuring steps do not depend on French: finding the final syllable, the two-pass pitch range, the cues, the contour classes and the checks work the same way for any language. Set the alignment language with `--language`:
+
+```bash
+python3 -m modules.run_all --folder data/wavs --out outputs --language spa-ES
+```
+
+- `--language` takes a WebMAUS code, e.g. `fra-FR` (default), `deu-DE` (German), `spa-ES` (Spanish), `ita-IT`, `eng-US`. Speech recognition uses the same language.
+- Give each recording a `.txt` file with the words spoken, or your own TextGrids (WebMAUS, MFA, SPPAS) with a syllable tier. The PFC sentence lookup by file name is used only for French.
+- **F_ToBI is switched off** for other languages, because its categories describe French; the PARAMETERS sheet says so. The cues and contour classes are still computed.
+- The final-vowel check (creak, F0 below the floor) recognises French, German and Spanish vowels. For another language, check the `FINAL_VOWEL` column.
+- If WebMAUS cannot build the syllable tier, the backup syllabifier uses French onset rules: check the MAS tier in Praat.
+- The thresholds (such as the 1.5 ST/s slope) were validated on French. Before reporting results for another language, measure a hand sample and run `validate_hand` (see above). The hand-measurement Praat script names the PFC sentences: replace them with your own.
+
 ## Pitch range (how F0 is tracked)
 
 The range is set by two passes, after De Looze & Hirst (2008):
