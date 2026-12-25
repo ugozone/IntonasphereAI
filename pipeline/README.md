@@ -171,7 +171,7 @@ A small, slow rise can therefore count as "rise" in one and as level, marked "?"
 
 ## Validating against hand measurements
 
-To report how close the tool comes to a phonetician, measure a random sample of tokens by hand in Praat, blind to the tool's values, and save one CSV row per token. `validate_hand` then compares the two:
+To report how close the tool comes to a phonetician, measure a random sample of tokens by hand in Praat, blind to the tool's values, with `praat/validation_hand_measurements.praat` (French: `_fr.praat`). It opens each sound with an empty TextGrid, sets the speaker's pitch range, and writes one CSV row per token plus a `<TOKEN_ID>_hand.TextGrid`; you can stop and resume. Its sample file is a CSV with `TOKEN_ID, SENTENCE_ID, SITE_ID, PITCH_FLOOR_HZ, PITCH_CEILING_HZ`. `validate_hand` then compares the two:
 
 ```bash
 python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
@@ -180,7 +180,7 @@ python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
 
 - The hand CSV needs `TOKEN_ID` (e.g. `64aab1tw_Q1`, as in the results), `SYLL_START_S`, `SYLL_END_S`, `F0_START_HZ`, `F0_END_HZ` and `CONTOUR_HAND` (fall, rise, plateau, rise-fall or fall-rise); `SENTENCE_ID`, `PITCH_FLOOR_HZ` and `NOTE` are used when present. An F0 of 0 means no measurable F0 by hand: the token is left out of the F0 measures only.
 - Reported for the whole sample and for each sentence: the final-syllable start and end difference (median in ms, share within 20 and 50 ms), the F0 difference at the start and end of the syllable (median in semitones, share within 1 and 2 ST), and contour agreement with Cohen's kappa for 5 classes and for 3 (rise-fall counted as fall, fall-rise as rise), with the confusion table. A note that starts `ear: X; track: Y; ...` also gives the agreement between the ear's label and the annotator's reading of the pitch track.
-- **Checks before you report the figures** (sheet CHECKS): a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart (`--f0-flag`; a typo, an octave error or another measuring point), a token missing from the results, no syllable or no contour label. F0 at the speaker's floor and tokens with no measurable F0 are listed for information. Nothing is changed: correct the hand CSV yourself and run the command again.
+- **Checks before you report the figures** (sheet CHECKS): a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart (`--f0-flag`; a typo, an octave error or another measuring point), a token missing from the results, no syllable or no contour label. F0 at the speaker's floor and tokens with no measurable F0 are listed for information. Nothing is changed: re-check a flagged token with `praat/open_validation_token.praat` (pick it from a list; it opens the sound, your TextGrid and the speaker's range, zoomed on the final syllable), correct the hand CSV yourself and run the command again.
 - Output, next to the hand CSV (or `--out`): `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) and `validation_hand_compare.csv`. `--ms` and `--st` change the tolerances.
 
 ## Pitch range (how F0 is tracked)

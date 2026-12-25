@@ -10,7 +10,7 @@ as one CSV row per token. This command matches each hand row to the tool's row w
 same TOKEN_ID (e.g. 64aab1tw_Q1) in intonasphere_results.xlsx / .csv and reports how far
 the two agree. These are the validation figures for a paper or a talk.
 
-Hand CSV: the columns written by the hand-measurement Praat script
+Hand CSV: the columns written by praat/validation_hand_measurements.praat (French: _fr.praat)
     TOKEN_ID, SYLL_START_S, SYLL_END_S, F0_START_HZ, F0_END_HZ, CONTOUR_HAND   (required)
     SENTENCE_ID, PITCH_FLOOR_HZ, NOTE                                          (optional)
 CONTOUR_HAND is one of fall, rise, plateau, rise-fall, fall-rise. An F0 of 0 or a blank
@@ -44,6 +44,7 @@ Output (in --out, by default the folder of the hand CSV):
     validation_hand_compare.xlsx   SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS
     validation_hand_compare.csv    one row per token (same as the TOKENS sheet)
     validation_hand_report.txt     the figures and the checks, in English or French
+To re-check a flagged token in Praat: praat/open_validation_token.praat (French: _fr.praat).
 """
 from __future__ import annotations
 
