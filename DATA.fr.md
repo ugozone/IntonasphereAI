@@ -8,7 +8,7 @@ Ce dépôt ne contient que du code. Il ne contient ni son, ni TextGrid, ni méta
 
 ## Ce qui serait déposé
 
-Deux enregistrements sur Zenodo, liés à celui du logiciel ([10.5281/zenodo.23290623](https://doi.org/10.5281/zenodo.23290623)) :
+Deux enregistrements sur Zenodo, liés à celui du logiciel ([10.5281/zenodo.25650635](https://doi.org/10.5281/zenodo.25650635)) :
 
 | Enregistrement | Contenu | Accès |
 | --- | --- | --- |

@@ -8,7 +8,7 @@ This repository holds code only. It contains no PFC audio, TextGrids or corpus m
 
 ## What would be deposited
 
-Two records on Zenodo, linked to the software record ([10.5281/zenodo.23290623](https://doi.org/10.5281/zenodo.23290623)):
+Two records on Zenodo, linked to the software record ([10.5281/zenodo.25650635](https://doi.org/10.5281/zenodo.25650635)):
 
 | Record | Contents | Access |
 | --- | --- | --- |

@@ -46,7 +46,7 @@ from .compare_runs import load as load_results
 from .validate_hand import load_hand, compare
 from .i18n import t as tr, add_lang_option
 
-SOFTWARE_DOI = "10.5281/zenodo.23290623"
+SOFTWARE_DOI = "10.5281/zenodo.25650635"
 AUTHOR_ROLE = "PhD Candidate (ABD)"
 AFFILIATION = ("Department of Modern Languages and Classics, Barefield College of Arts and Sciences, "
                "The University of Alabama")
