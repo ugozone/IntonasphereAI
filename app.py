@@ -141,9 +141,9 @@ language_selector()   # Language / Langue, at the top of the sidebar
 
 # How to cite: shown in every session (keep in step with CITATION.cff and pipeline/modules/citation.py)
 CITATION_APA = ("Okoroji, J. U. (2026). IntonaSphere AI: A transcription and Praat-based prosody "
-                "analysis toolkit (Version 0.3.0) [Computer software]. Department of Modern Languages "
+                "analysis toolkit (Version 0.3.1) [Computer software]. Department of Modern Languages "
                 "and Classics, Barefield College of Arts and Sciences, The University of Alabama; "
-                "Zenodo. https://doi.org/10.5281/zenodo.25650635")
+                "Zenodo. https://doi.org/10.5281/zenodo.23290622")
 with st.sidebar.expander(tr('How to cite IntonaSphere AI'), expanded=True):
     st.caption(tr('If you use IntonaSphere AI or its results in published work, please cite it:'))
     st.markdown(CITATION_APA)

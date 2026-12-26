@@ -2,7 +2,7 @@
 
 [English](README.md) | **Français**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25650635.svg)](https://doi.org/10.5281/zenodo.25650635) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23290622.svg)](https://doi.org/10.5281/zenodo.23290622) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Site web : https://intonasphereai.org/
 
@@ -10,7 +10,7 @@ Cette application transcrit des fichiers audio et vidéo et réalise une analyse
 
 > **Merci de citer.** Si vous utilisez IntonaSphere AI ou ses résultats dans une publication (article, mémoire, thèse, communication ou poster), merci de le citer :
 >
-> Okoroji, J. U. (2026). *IntonaSphere AI: A transcription and Praat-based prosody analysis toolkit* (Version 0.3.0) [Computer software]. Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.25650635
+> Okoroji, J. U. (2026). *IntonaSphere AI: A transcription and Praat-based prosody analysis toolkit* (Version 0.3.1) [Computer software]. Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.23290622
 >
 > BibTeX et détails : [Comment citer](#comment-citer). L'application affiche cette référence dans sa barre latérale, et chaque analyse de la chaîne l'écrit dans `CITATION.txt`.
 
@@ -79,15 +79,15 @@ Voir [`pipeline/README.fr.md`](pipeline/README.fr.md) pour toutes les options (`
 
 Si vous utilisez IntonaSphere AI dans vos recherches, merci de citer le logiciel. Le bouton **« Cite this repository »** de GitHub (barre latérale droite) donne les références APA et BibTeX tirées de [`CITATION.cff`](CITATION.cff) ; le BibTeX de l'outil et de ses principales dépendances se trouve aussi dans [`CITATION.bib`](CITATION.bib).
 
-> Okoroji, J. U. (2026). *IntonaSphere AI: A transcription and Praat-based prosody analysis toolkit* (Version 0.3.0) [Computer software]. Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.25650635
+> Okoroji, J. U. (2026). *IntonaSphere AI: A transcription and Praat-based prosody analysis toolkit* (Version 0.3.1) [Computer software]. Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.23290622
 
 ```bibtex
 @software{Okoroji_IntonaSphere_AI_2026,
   author  = {Okoroji, Jamike Ugochukwu},
   title   = {{IntonaSphere AI: A Transcription and Praat-Based Prosody Analysis Toolkit}},
   year    = {2026},
-  version = {0.3.0},
-  doi     = {10.5281/zenodo.25650635},
+  version = {0.3.1},
+  doi     = {10.5281/zenodo.23290622},
   url     = {https://github.com/ugozone/IntonasphereAI},
   organization = {Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama},
   note    = {Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA. Project website: https://intonasphereai.org/}

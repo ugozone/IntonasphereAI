@@ -25,7 +25,8 @@ abstract: >-
   adds rule-based token selection with reasons, a 50 Hz re-track of low or creaky final
   syllables, Praat review and F_ToBI hand-correction scripts, validation against blind
   hand measurements (agreement, Cohen's kappa, entry checks, Praat scripts), and
-  alignment and speech recognition in other languages (e.g. German, Spanish).
+  alignment and speech recognition in other languages (e.g. German, Spanish). Version
+  0.3.1 adds a NOTICE file and shows the citation in the app and in every pipeline run.
 authors:
   - given-names: "Jamike Ugochukwu"
     family-names: "Okoroji"
@@ -36,10 +37,10 @@ authors:
     country: "US"
 repository-code: "https://github.com/ugozone/IntonasphereAI"
 url: "https://intonasphereai.org/"
-version: "0.3.0"
+version: "0.3.1"
 date-released: "2026-12-26"
 license: MIT
-doi: "10.5281/zenodo.25650635"
+doi: "10.5281/zenodo.23290622"
 keywords:
   - prosody
   - intonation
