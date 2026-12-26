@@ -228,6 +228,64 @@ python -m modules.run_all --folder data/wavs --out outputs --speakers metadata/p
 - **Codes :** `--speaker-fix CODE_DU_TABLEAU=CODE_CORRECT` corrige un code du tableau (p. ex. `--speaker-fix 81acc1=81aac1`). `metadata/pfc_speaker_table_corrected.xlsx` contient déjà cette correction.
 - **Sans tableau des locuteurs :** les colonnes démographiques restent vides et tout le reste est quand même calculé.
 
+## Sélection des énoncés (quels énoncés sont analysés)
+
+Chaque exécution décide aussi, pour chaque énoncé, s'il est retenu, et indique pourquoi. Les règles sont celles du contrôle de qualité de la méthodologie ; les seuils figurent dans PARAMETERS. Les valeurs des décisions restent en anglais dans les données (`Include`, `Exclude`…), comme les noms de colonnes, pour que les exécutions en anglais et en français puissent être réunies.
+
+| Décision | Quand |
+|---|---|
+| **Include – tune only** (retenu pour la mélodie seulement) | (a) la syllabe finale n'a pas de F0 exploitable (pas de F0, ou F0 sur moins de la moitié de la voyelle finale), même après le nouveau suivi avec un plancher bas décrit ci-dessous : fin basse ou en voix craquée. L'énoncé sert au **choix de la mélodie** (on peut le plus souvent annoter la configuration nucléaire, en général L%) mais **pas aux mesures de F0**. Notez `Exclude` si la fin ne peut pas non plus être annotée |
+| **Exclude** (exclu) | (c) le groupe de mots final (*à Beaulieu*, *grand honneur*, *visites officielles*, *grand émoi*) manque, est répété ou contient une hésitation ou une autocorrection, car la configuration nucléaire se réalise précisément sur cette portion |
+| **Check by listening** (à écouter) | (b) débit d'articulation inférieur à 2 syllabes par seconde : le fichier contient peut-être plus que la phrase. Écoutez, puis notez Include ou Exclude |
+| **Include** (retenu) | tous les autres cas. Les hésitations plus tôt dans la phrase sont notées mais n'entraînent pas l'exclusion |
+| **Include, FLAGGED = yes** (retenu, signalé) | retenu, mais marqué pour l'analyse de sensibilité : F0 de la syllabe finale recalculée avec un plancher plus bas (`LOW_FLOOR_RESCUE`), saut de F0 de 7 demi-tons ou plus, syllabe finale de plus de 600 ms, ou classe de contour en désaccord avec le ton de frontière proposé |
+| **Repair, then reassess** (à réparer) | pas de TextGrid, ou l'analyse du domaine final a échoué |
+| **Pending – no data** (en attente) | un locuteur de la table n'a pas d'enregistrement de cette phrase (Q1–Q3, et S4 sauf avec `--no-plan-s4`) |
+| **Pending – metadata** (en attente) | le locuteur n'est pas dans la table des locuteurs |
+
+**Fins basses ou en voix craquée.** La plage de F0 du locuteur (plancher à 0,75 × Q25 de sa F0) peut se situer au-dessus d'une F0 finale basse, qui est alors perdue. Quand la syllabe finale a moins de 3 trames voisées, ou de la F0 sur moins de la moitié de sa voyelle, la chaîne suit à nouveau **cette syllabe seulement** avec un plancher de 50 Hz et le même plafond. Les nouvelles valeurs ne sont acceptées que si elles prolongent la courbe qui précède, sans saut de 7 demi-tons ou plus (de 0,3 s avant la syllabe jusqu'à sa fin) ; l'énoncé est alors retenu et signalé, `LOW_FLOOR_RESCUE = yes`. Sinon `CREAKY_FINAL = yes` et l'énoncé est « Include – tune only ». Une chute soudaine à la moitié de la fréquence est le signe typique de la voix craquée (doublement de période), non d'une vraie descente : elle n'est donc pas mesurée. Écarter complètement ces énoncés enlèverait surtout des fins descendantes et biaiserait le décompte des mélodies vers les montées, inégalement selon les sites ; les garder pour la mélodie seulement évite ce biais.
+
+- **Feuille SELECTION** (aussi `outputs/intonasphere_selection.csv`) : la décision et sa raison pour chaque énoncé, avec `USE_FOR_TUNE` (Include et tune only), `USE_FOR_MEASURES` (Include seulement), `LOW_FLOOR_RESCUE`, `CREAKY_FINAL`, `COMPLETE_CASE_SET` (les trois questions utilisables pour la mélodie), `RQ4_SET` (S4 et au moins une question utilisables pour la mélodie) et `SENSITIVITY_SET` (Include, non signalé, non recalculé : refaites les analyses principales sur cet ensemble).
+- **Feuilles TOKEN_FLOW** et **TOKEN_FLOW_BY_SITE** : combien d'énoncés sont retenus, signalés, retenus pour la mélodie seulement, exclus ou en attente, par phrase et par site, avec le nombre de syllabes finales recalculées et en voix craquée par site.
+- **Vos décisions** vont dans `outputs/manual_overrides.csv` (colonnes `TOKEN_ID, CHECKED, MANUAL_DECISION, MANUAL_NOTE`). Il est créé vide une fois et n'est jamais écrasé. `MANUAL_DECISION` peut être `Include`, `Tune only`, `Exclude` ou, par exemple, `Not available` pour un S4 qui n'existe pas ; il remplace la décision automatique.
+- **Après avoir modifié ce fichier**, mettez les décisions à jour sans refaire aucune mesure :
+
+```bash
+python -m modules.selection --results outputs/intonasphere_results.xlsx
+```
+
+Le contrôle du groupe de mots final lit le tier des mots du TextGrid : il ne voit donc que les hésitations transcrites. Les TextGrids produits par WebMAUS à partir du texte PFC contiennent le texte, et non ce que le lecteur a dit ; `TRANSCRIPT_SOURCE` indique de quel type est chaque énoncé.
+
+### Vérifier les énoncés listés dans Praat
+
+Certaines décisions demandent l'oreille et l'œil. Un script ouvre ces énoncés dans Praat un par un, avec un zoom sur la fin de la phrase et la plage de F0 réglée sur 50–500 Hz, et écrit votre décision à votre place.
+
+1. Créez la liste (dans le Terminal, dans le dossier `pipeline`) :
+
+   ```bash
+   python -m modules.review_list --results outputs/intonasphere_results.xlsx --folder data/wavs
+   ```
+
+   Elle comprend quatre vérifications : **1** les énoncés « tune only » (fin basse ou craquée : pouvez-vous annoter la configuration nucléaire ? vérifiez aussi la frontière de la syllabe finale) ; **2** les énoncés à écouter ; **3** les énoncés retenus dont le TextGrid a été produit par WebMAUS à partir du texte PFC (écoutez le groupe de mots final) ; **4** les énoncés retenus dont la F0 finale a été recalculée avec un plancher de 50 Hz (la nouvelle courbe suit-elle la voix ?). `--tasks 1,2` n'en liste que certaines. Les énoncés déjà marqués `CHECKED = yes` sont laissés de côté.
+2. Dans Praat : **Open → Open Praat script…** `praat/review_tokens.praat`, puis **Run**. Donnez-lui `outputs/review_list.tsv` et `outputs/manual_overrides.csv`.
+3. Pour chaque énoncé, choisissez **Include**, **Tune only** (la fin peut être annotée mais pas mesurée), **Exclude**, **TextGrid corrected** (après avoir déplacé une frontière dans l'éditeur ; le TextGrid est enregistré et une copie de l'original est gardée dans `outputs/review_backups/`), **Cut the noise after the last word** (quand le fichier continue après la phrase avec du souffle ou du bruit : faites glisser la fin du dernier mot jusqu'à l'endroit où la voix s'arrête, puis choisissez cette option ; l'enregistrement et le TextGrid sont coupés 0,05 s après ce point, après sauvegarde d'une copie des deux dans `outputs/review_backups/`) ou **Not sure**, ajoutez une note si vous le souhaitez, puis cliquez sur **Save & next**. **Stop** met fin à la séance ; relancez le script plus tard pour reprendre là où vous vous êtes arrêté.
+4. Mettez ensuite les décisions à jour avec `python -m modules.selection --results outputs/intonasphere_results.xlsx`, ou relancez `run_all` (même `--out`) si vous avez corrigé un TextGrid.
+
+### Corriger à la main l'annotation F_ToBI et l'alignement
+
+Chaque token retenu pour le choix de la mélodie est corrigé à la main : tons, indices de frontière, AP / ip / IP et frontières des mots, des syllabes et des sons. Le script travaille sur des copies : les propositions du programme sont conservées et une nouvelle exécution ne peut pas effacer votre travail.
+
+1. Créez la liste des tokens (dans le Terminal, dans le dossier `pipeline`), avec votre dossier de résultats et le dossier des enregistrements :
+
+   ```bash
+   python -m modules.ftobi_check_list --out outputs --folder data/wavs
+   ```
+
+   Elle crée `outputs/ftobi_check_list.tsv` : les tokens avec `USE_FOR_TUNE = yes`, dans l'ordre Q1, Q2, Q3, S4.
+2. Copiez `praat/ftobi_full_check.praat` dans le dossier de résultats, à côté de `ftobi_check_list.tsv`. Dans Praat : **Open → Open Praat script…**, puis **Run**, et choisissez une phrase (ou toutes).
+3. Chaque token s'ouvre avec son son et ses tiers F_ToBI (1 tones, 2 words, 3 breaks, 4 AP, 5 ip, 6 IP, 7 syllables, 8 phones), avec la plage de F0 du locuteur. Corrigez les tiers dans l'éditeur, puis cliquez sur **Done, next**, **Cannot label** ou **Stop for now**. Chaque bouton enregistre d'abord votre copie ; **Stop for now** rouvre le même token la fois suivante.
+4. Vos TextGrids corrigés sont dans `outputs/ftobi_hand/` (`<nom>_ftobi_hand.TextGrid`), et `outputs/ftobi_hand/ftobi_full_log.csv` liste les tokens terminés. Le pipeline n'écrit jamais dans `ftobi_hand/` ; gardez-en une copie de sauvegarde.
+
 ## Les commandes séparées fonctionnent toujours
 
 | Commande | Rôle |
@@ -261,6 +319,70 @@ Remarques :
 - **Fichiers ouverts dans Excel :** fermez `intonasphere_results.xlsx` (et les CSV) avant de relancer. Windows verrouille les fichiers ouverts ; la chaîne s'arrête dès le début en les nommant, si bien qu'une longue analyse n'est jamais perdue à la fin.
 - **Fichiers CSV :** ils sont enregistrés en UTF-8 avec une marque d'ordre des octets, pour qu'Excel sous Windows affiche correctement les accents et les symboles de l'API.
 - **Scripts Praat :** ils fonctionnent de la même façon dans Praat pour Windows. Dans les formulaires, vous pouvez coller les chemins avec `\` ou `/`.
+
+## Les scripts Praat et comment les ouvrir depuis le Terminal
+
+Tous les scripts sont dans `praat/`. Chacun a une version française qui se termine par `_fr.praat`, sauf `review_tokens` et `ftobi_full_check`.
+
+| Script | Ce qu'il fait | Ce qu'il lit |
+|---|---|---|
+| `ftobi_full_check.praat` | Correction complète à la main des tiers F_ToBI et des frontières des mots, des syllabes et des sons, token par token, sur des copies enregistrées dans `ftobi_hand/` | `ftobi_check_list.tsv` (créé par `modules.ftobi_check_list`) |
+| `review_tokens.praat` | Vérifie les tokens listés et écrit votre décision (Include, Tune only, Exclude, ...) | `review_list.tsv` (créé par `modules.review_list`) |
+| `check_ftobi.praat` | Ouvre chaque proposition F_ToBI avec son son et enregistre votre correction sous `<nom>_checked.TextGrid` | le dossier `ftobi/` d'une exécution |
+| `draw_ftobi.praat` | Dessine la figure F_ToBI (courbe de F0 au-dessus des tiers) et l'enregistre en PNG à 300 dpi | `ftobi/` (propositions ou fichiers `_checked`) |
+| `draw_final_domain.praat` | Dessine la figure du domaine final mesurée par Praat lui-même et l'enregistre en PNG à 300 dpi | `final_domain_praat_check.csv` et `x_cues.TextGrid` |
+| `verify_final_domain.praat` | Mesure à nouveau dans Praat chaque valeur de la syllabe finale et la place à côté de celle d'IntonaSphere | `final_domain_praat_check.csv` |
+
+**Ouvrir un script depuis le Terminal.** Le script s'ouvre dans une fenêtre de script Praat ; cliquez sur **Run** (ou **Ctrl/Cmd + R**). Praat doit d'abord être installé (praat.org).
+
+macOS (Terminal) :
+
+```bash
+cd ~/IntonasphereAI/pipeline
+open -a Praat praat/check_ftobi_fr.praat
+```
+
+Si Praat n'est pas dans `Applications`, ou si `open -a` ne le trouve pas, appelez-le par son chemin complet :
+
+```bash
+/Applications/Praat.app/Contents/MacOS/Praat --open praat/check_ftobi_fr.praat
+```
+
+Windows (PowerShell). Remplacez le chemin par celui de votre `Praat.exe` (souvent le Bureau ou `C:\Program Files\Praat`) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+& "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi_fr.praat
+```
+
+Windows (Invite de commandes) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+start "" "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi_fr.praat
+```
+
+Remplacez `check_ftobi_fr.praat` par le script voulu.
+
+**`ftobi_full_check.praat` fait exception :** il lit `ftobi_check_list.tsv` dans son propre dossier ; copiez-le donc dans le dossier de résultats et ouvrez-le là. macOS :
+
+```bash
+cd ~/IntonasphereAI/pipeline
+python3 -m modules.ftobi_check_list --out ~/Desktop/pfc_results --folder ~/Desktop/pfc_all
+cp praat/ftobi_full_check.praat ~/Desktop/pfc_results/
+open -a Praat ~/Desktop/pfc_results/ftobi_full_check.praat
+```
+
+Windows (PowerShell) :
+
+```
+cd C:\Users\votrenom\IntonasphereAI\pipeline
+python -m modules.ftobi_check_list --out "~/Desktop/pfc_results" --folder "~/Desktop/pfc_all"
+copy praat\ftobi_full_check.praat $HOME\Desktop\pfc_results\
+& "C:\Program Files\Praat\Praat.exe" --open $HOME\Desktop\pfc_results\ftobi_full_check.praat
+```
+
+Gardez une copie de `ftobi_hand/` en lieu sûr : il contient vos corrections à la main.
 
 ## Vérifier les résultats dans Praat
 

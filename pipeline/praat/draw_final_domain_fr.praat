@@ -1,5 +1,12 @@
 # draw_final_domain_fr.praat  -  IntonaSphere AI (version française de draw_final_domain.praat)
 #
+# Auteur :      Jamike Ugochukwu Okoroji
+# Statut :      Doctorant
+# Département : Department of Modern Languages and Classics
+# Université :  The University of Alabama
+# Thèse :       Prosodic Variation of Interrogatives in the French PFC Corpus (en cours)
+# Année :       2026
+#
 # Dessine la figure du domaine final dans la fenêtre Picture de Praat, mesurée par Praat lui-même :
 #   onde | spectrogramme + F0 | tiers (mots, syllabes, FINAL-DOMAIN, CUES)
 #   zoom sur la syllabe finale avec début, pic, fin et droite ajustée | tableau des valeurs

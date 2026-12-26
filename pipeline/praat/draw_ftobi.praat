@@ -1,5 +1,12 @@
 # draw_ftobi.praat  -  IntonaSphere AI
 #
+# Author:       Jamike Ugochukwu Okoroji
+# Status:       PhD student
+# Department:   Department of Modern Languages and Classics
+# University:   The University of Alabama
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
+# Year:         2026
+#
 # Draws the F_ToBI figure in Praat's Picture window: Praat's own F0 track (same pitch range
 # as the tool) above the tiers tones, words, breaks, AP, ip, IP and syllables, with a line
 # from every tone down through the F0 panel. Saves <file>_ftobi_praat.png (300 dpi).

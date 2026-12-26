@@ -1,5 +1,12 @@
 # verify_final_domain.praat  -  IntonaSphere AI
 #
+# Author:       Jamike Ugochukwu Okoroji
+# Status:       PhD student
+# Department:   Department of Modern Languages and Classics
+# University:   The University of Alabama
+# Dissertation: Prosodic Variation of Interrogatives in the French PFC Corpus (in progress)
+# Year:         2026
+#
 # Re-measures, in Praat itself, every final-syllable value that IntonaSphere wrote,
 # using the SAME final syllable, the SAME pitch range and the SAME definitions, and
 # puts Praat's value next to the tool's value:
