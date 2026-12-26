@@ -42,3 +42,8 @@ data/
 # Pipeline run outputs (created on your computer, not part of the code)
 pipeline/outputs_selftest/
 pipeline/outputs/
+
+# Data-deposit folders built by modules.data_deposit (corpus data: never commit)
+deposit/
+*_deposit/
+deposit_selftest/

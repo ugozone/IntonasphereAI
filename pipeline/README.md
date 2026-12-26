@@ -183,6 +183,21 @@ python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
 - **Checks before you report the figures** (sheet CHECKS): a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart (`--f0-flag`; a typo, an octave error or another measuring point), a token missing from the results, no syllable or no contour label. F0 at the speaker's floor and tokens with no measurable F0 are listed for information. Nothing is changed: re-check a flagged token with `praat/open_validation_token.praat` (pick it from a list; it opens the sound, your TextGrid and the speaker's range, zoomed on the final syllable), correct the hand CSV yourself and run the command again.
 - Output, next to the hand CSV (or `--out`): `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) and `validation_hand_compare.csv`. `--ms` and `--st` change the tolerances.
 
+## Preparing a data deposit
+
+`data_deposit` builds, on your own computer, the folders to upload as a dataset beside the software record. It uploads nothing: check the folders, get the corpus owners' permission, then upload each folder as its own record.
+
+```bash
+python3 -m modules.data_deposit --results ~/Desktop/pfc_results --audio ~/Desktop/pfc_all \
+    --hand ~/Desktop/pfc_results/validation_hand/validation_hand.csv \
+    --sample ~/Desktop/pfc_results/validation_sample_seed2027.csv --out ~/Desktop/pfc_deposit
+```
+
+- `open/`: the TextGrid each token was measured on (its source, WebMAUS or yours, is in `MANIFEST.csv`), the cue TextGrids, the F_ToBI TextGrids, the validation sample, and per token the final-syllable start and end, F0 at start and end and the contour label, by the tool (`_TOOL`) and by hand (`_HAND`). The hand `NOTE` column is left out.
+- `audio/`: the analysed sentence clips (the WAV files in the results, not full recordings), meant as restricted access (`--audio-access`); `--no-audio` leaves them out.
+- Each folder gets a `README.md`, a `LICENSE.txt` (CC BY-NC 4.0 by default, `--license`), a `MANIFEST.csv` with the SHA-256 of every file, and a `zenodo_metadata.json`. `--corpus-citation` sets the corpus reference; files named in the results but not found are listed in `missing_files.txt`.
+- Use a new, empty `--out` folder outside the repository: the deposit holds corpus data.
+
 ## Other languages
 
 The measuring steps do not depend on French: finding the final syllable, the two-pass pitch range, the cues, the contour classes and the checks work the same way for any language. Set the alignment language with `--language`:

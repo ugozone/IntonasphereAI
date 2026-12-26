@@ -166,7 +166,30 @@ def check_pipeline(folder: Path, out: Path, align: str):
         chk = df["CONTOUR_VS_BOUNDARY_TONE"].astype(str).str.contains("check").sum()
         log("INFO", tr('contour vs boundary tone'), tr("{chk} file(s) marked 'check' (look at them in Praat)", chk=chk))
     check_validate_hand(out, df)
+    check_data_deposit(folder, out)
     check_languages()
+
+
+def check_data_deposit(folder: Path, out: Path):
+    """modules.data_deposit on the test run: annotation and sound folders, manifest with SHA-256,
+    validation measures without the hand notes. Uses only the synthetic recordings."""
+    from .data_deposit import run as deposit_run
+    import pandas as pd
+    dest = out.parent / "deposit_selftest"
+    try:
+        shutil.rmtree(dest, ignore_errors=True)
+        hand = out / "validation_hand_selftest.csv"
+        c = deposit_run(out, folder, dest, hand if hand.exists() else None, quiet=True)
+        man = pd.read_csv(dest / "open" / "MANIFEST.csv", encoding=CSV_ENCODING)
+        meas = dest / "open" / "validation" / "validation_measures.csv"
+        no_notes = (not meas.exists()) or "NOTE" not in pd.read_csv(meas, encoding=CSV_ENCODING).columns
+        ok = (c["open_files"] > 0 and c["audio_files"] > 0 and man["SHA256"].str.len().eq(64).all() and no_notes
+              and (dest / "audio" / "zenodo_metadata.json").exists())
+        log("PASS" if ok else "FAIL", tr('data-deposit folders'),
+            tr('{open_files} annotation file(s), {audio_files} sound file(s), manifest with SHA-256, no hand notes: {ok}',
+               open_files=c["open_files"], audio_files=c["audio_files"], ok=ok))
+    except Exception:
+        log("FAIL", tr('data-deposit folders'), traceback.format_exc()[-600:])
 
 
 def check_languages():

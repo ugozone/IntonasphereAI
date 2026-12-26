@@ -67,7 +67,7 @@ See [`pipeline/README.md`](pipeline/README.md) for every option (`--realign`, `c
 
 ## How to cite
 
-**Author:** Jamike Ugochukwu Okoroji, Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA.
+**Author:** Jamike Ugochukwu Okoroji, PhD Candidate (ABD), Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA.
 
 If you use IntonaSphere AI in your research, please cite the software. GitHub's **"Cite this repository"** button (right-hand sidebar) gives APA and BibTeX generated from [`CITATION.cff`](CITATION.cff); BibTeX for the tool and its core dependencies is also in [`CITATION.bib`](CITATION.bib).
 
@@ -96,5 +96,5 @@ If you use the pipeline's automatic alignment, please also cite WebMAUS: Kisler,
 
 ## License
 
-IntonaSphere AI is released under the [MIT License](LICENSE). © 2026 Jamike Ugochukwu Okoroji. You may use, modify and share the code, provided the copyright notice and licence text are kept. Corpus recordings and metadata (e.g. PFC) are not part of this repository and remain under their own terms.
+IntonaSphere AI is released under the [MIT License](LICENSE). © 2026 Jamike Ugochukwu Okoroji. You may use, modify and share the code, provided the copyright notice and licence text are kept. Corpus recordings and metadata (e.g. PFC) are not part of this repository and remain under their own terms. For the planned data deposit of the LSA 2027 study (pending the PFC team's permission), see [`DATA.md`](DATA.md).
 

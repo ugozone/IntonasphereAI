@@ -20,6 +20,13 @@ One package with everything; it replaces all earlier zips.
 | Praat: `praat/verify_final_domain.praat`, `draw_final_domain.praat`, `draw_ftobi.praat`, `check_ftobi.praat` (French: `*_fr.praat`) | Re-measure the values in Praat, draw both graphs in Praat, and correct the F_ToBI proposals. |
 | Praat: `praat/validation_hand_measurements.praat`, `open_validation_token.praat` (French: `*_fr.praat`) | Measure a validation sample by hand, blind to the tool, for `validate_hand`; reopen any measured token to re-check it. |
 
+## Added on 25 December 2026: data deposit
+
+- **`modules.data_deposit`:** builds, on your own computer, the two records of a dataset beside the software record: `open/` (alignment, cue and F_ToBI TextGrids, the validation sample and the tool and hand measures, without the hand notes) and `audio/` (the analysed sentence clips, meant as restricted access). Each with a README, licence notice (CC BY-NC 4.0 by default), SHA-256 manifest and Zenodo metadata. It uploads nothing. See README.md, "Preparing a data deposit", and `DATA.md` at the top of the repository.
+- **`DATA.md` / `DATA.fr.md`:** what the LSA 2027 deposit would hold, its licence and citation; status: waiting for the PFC team's permission.
+- **`.gitignore`:** deposit folders are never committed.
+- **Self-test:** a new step builds a deposit from the synthetic test run and checks the manifest and the missing notes column.
+
 ## Added on 25 December 2026: other languages
 
 - **`--language`** now sets speech recognition as well as WebMAUS (e.g. `deu-DE`, `spa-ES`); before, speech recognition was always French. See README.md, "Other languages".
