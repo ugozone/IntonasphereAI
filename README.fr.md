@@ -8,6 +8,12 @@ Site web : https://intonasphereai.org/
 
 Cette application transcrit des fichiers audio et vidéo et réalise une analyse phonétique et acoustique avec Praat, par l'intermédiaire de Parselmouth.
 
+> **Merci de citer.** Si vous utilisez IntonaSphere AI ou ses résultats dans une publication (article, mémoire, thèse, communication ou poster), merci de le citer :
+>
+> Okoroji, J. U. (2026). *IntonaSphere AI: A transcription and Praat-based prosody analysis toolkit* (Version 0.3.0) [Computer software]. Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.25650635
+>
+> BibTeX et détails : [Comment citer](#comment-citer). L'application affiche cette référence dans sa barre latérale, et chaque analyse de la chaîne l'écrit dans `CITATION.txt`.
+
 ## En anglais ou en français
 
 IntonaSphere AI fonctionne en anglais ou en français ; les données produites sont les mêmes dans les deux langues.
@@ -99,4 +105,4 @@ Si vous utilisez l'alignement automatique de la chaîne, citez aussi WebMAUS : K
 
 ## Licence
 
-IntonaSphere AI est distribué sous [licence MIT](LICENSE). © 2026 Jamike Ugochukwu Okoroji. Vous pouvez utiliser, modifier et partager le code, à condition de conserver la mention de droit d'auteur et le texte de la licence. Les enregistrements et métadonnées de corpus (p. ex. PFC) ne font pas partie de ce dépôt et restent soumis à leurs propres conditions.
+IntonaSphere AI est distribué sous [licence MIT](LICENSE). © 2026 Jamike Ugochukwu Okoroji. Vous pouvez utiliser, modifier et partager le code, à condition de conserver la mention de droit d'auteur et le texte de la licence. Les enregistrements et métadonnées de corpus (p. ex. PFC) ne font pas partie de ce dépôt et restent soumis à leurs propres conditions. Le fichier [NOTICE](NOTICE) donne la référence à citer ; merci de le conserver avec toute copie que vous partagez.

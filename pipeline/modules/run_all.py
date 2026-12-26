@@ -61,10 +61,12 @@ from .pitch_range import plan_ranges
 from .dataset_sheet import (DATASET_COLUMNS, load_speakers, dataset_row, codebook_df)
 from .i18n import t as tr, add_lang_option
 from . import selection as selection_rule
+from . import citation
 
 SHARED = ["TOKEN_ID", "SPEAKER_ID", "SENTENCE_ID", "AUDIO_FILE", "PITCH_ENGINE", "PITCH_FLOOR_HZ", "PITCH_CEILING_HZ"]
 
 README_ROWS = [
+    ("How to cite", "If you use IntonaSphere AI or its results in published work, please cite it (full reference in CITATION.txt and in PARAMETERS)."),
     ("What this workbook is", "Output of one IntonaSphere AI run: one row per recording in DATASET and ALL_TOKENS."),
     ("DATASET", "The dataset of record: the 28 released headings, in order, every value computed by code (definitions in CODEBOOK)."),
     ("CODEBOOK", "Definition, unit and source of every DATASET column."),
@@ -304,6 +306,7 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
     sel_flow, sel_site = selection_rule.token_flow(sel), selection_rule.token_flow_by_site(sel)
     params += selection_rule.parameters_rows()
     params.append({"STEP": "selection", "PARAMETER": "overrides file", "VALUE": str(ov_path)})
+    params.append({"STEP": "citation", "PARAMETER": "cite as", "VALUE": citation.CITATION_APA})
     with pd.ExcelWriter(out / "intonasphere_results.xlsx", engine="openpyxl") as xw:
         pd.DataFrame([(tr(k), tr(v)) for k, v in README_ROWS], columns=["SHEET / TOPIC", "DESCRIPTION"]).to_excel(xw, sheet_name="README", index=False)
         ds.to_excel(xw, sheet_name="DATASET", index=False)
@@ -332,6 +335,8 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
     n_inc = int(sel["SELECTION_DECISION"].isin(selection_rule.USABLE_FOR_TUNE).sum())
     n_tune = int(sel["SELECTION_DECISION"].eq(selection_rule.TUNE_ONLY).sum())
     print(tr('\nDone in {value:.0f} s: {n} recordings  |  final-domain graphs: {ok_fd}  |  F_ToBI graphs: {ok_ft}  |  tokens included: {n_inc}, of which tune only: {n_tune} (see SELECTION / TOKEN_FLOW)\n  -> {value2}', value=time.time() - t0, n=n, ok_fd=ok_fd, ok_ft=ok_ft, n_inc=n_inc, n_tune=n_tune, value2=out / 'intonasphere_results.xlsx'))
+    citation.write(out)
+    print('\n' + citation.text())
     return all_df
 
 

@@ -276,8 +276,10 @@ def main():
     warns = sum(l.startswith("[WARN") for l in LINES)
     summary = tr('\nRESULT: {value}, {warns} warning(s)', value=tr('ALL PASSED') if not fails else tr('{n} FAILED', n=fails), warns=warns)
     print(summary)
-    (out / "selftest_report.txt").write_text("\n".join(LINES) + "\n" + summary + "\n", encoding="utf-8")
+    from . import citation
+    (out / "selftest_report.txt").write_text("\n".join(LINES) + "\n" + summary + "\n\n" + citation.text() + "\n", encoding="utf-8")
     print(tr('Report: {value}   Outputs to inspect: {value2}', value=out / 'selftest_report.txt', value2=out / 'run'))
+    print("\n" + citation.text())
     sys.exit(1 if fails else 0)
 
 

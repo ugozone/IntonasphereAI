@@ -90,6 +90,8 @@
  "Generate orthographic transcript and verify accuracy with WER indices.": "Produisez une transcription orthographique et vérifiez sa précision avec les indices WER.",
  "Generate phonetic representations, extract F0 movement, locate prominence, and connect pitch patterns to words, syllables, phones, AP/IP domains, and interrogative meaning.": "Produisez des représentations phonétiques, extrayez les mouvements de F0, localisez la proéminence et reliez la mélodie aux mots, aux syllabes, aux sons, aux domaines AP/IP et au sens interrogatif.",
  "Generated orthographic transcript for speaker {speaker_id}": "Transcription orthographique générée pour le locuteur {speaker_id}",
+ "How to cite IntonaSphere AI": "Comment citer IntonaSphere AI",
+ "If you use IntonaSphere AI or its results in published work, please cite it:": "Si vous utilisez IntonaSphere AI ou ses résultats dans une publication, merci de le citer :",
  "Interrogativity, Prominence, and Tune Interpretation": "Interrogativité, proéminence et interprétation de la mélodie",
  "IntonaSphere AI · Built for multilingual research, language education, and speech technology across Africa, Europe, Asia, and the world.": "IntonaSphere AI · Conçu pour la recherche multilingue, l'enseignement des langues et les technologies de la parole, en Afrique, en Europe, en Asie et dans le monde entier.",
  "Latest Batch Results and Downloads": "Derniers résultats du lot et téléchargements",
