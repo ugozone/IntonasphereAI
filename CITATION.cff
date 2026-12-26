@@ -3,7 +3,8 @@
 # Validate after edits with:  pip install cffconvert && cffconvert --validate
 #
 # TODO: add your ORCID (uncomment the orcid line below).
-#   (DOI below is for release v0.2.0, archived on Zenodo.)
+#   (DOI below: the Zenodo record of the software; after a release, check whether Zenodo
+#   issued a new version DOI and update it here and in the READMEs.)
 
 cff-version: 1.2.0
 message: "If you use IntonaSphere AI in your research, please cite it using the metadata below."
@@ -20,7 +21,11 @@ abstract: >-
   accuracy testing (WER), and export to CSV, Excel, DOCX, PDF and SRT. Version 0.2.0 adds
   a command-line research pipeline: automatic WebMAUS alignment, final-syllable acoustic
   cues with five contour classes, F_ToBI proposal TextGrids, a 28-column dataset with its
-  codebook, run comparison, and Praat scripts that re-measure the values.
+  codebook, run comparison, and Praat scripts that re-measure the values. Version 0.3.0
+  adds rule-based token selection with reasons, a 50 Hz re-track of low or creaky final
+  syllables, Praat review and F_ToBI hand-correction scripts, validation against blind
+  hand measurements (agreement, Cohen's kappa, entry checks, Praat scripts), and
+  alignment and speech recognition in other languages (e.g. German, Spanish).
 authors:
   - given-names: "Jamike Ugochukwu"
     family-names: "Okoroji"
@@ -31,8 +36,8 @@ authors:
     country: "US"
 repository-code: "https://github.com/ugozone/IntonasphereAI"
 url: "https://intonasphereai.org/"
-version: "0.2.0"
-date-released: "2026-10-10"
+version: "0.3.0"
+date-released: "2026-12-26"
 license: MIT
 doi: "10.5281/zenodo.23290623"
 keywords:
