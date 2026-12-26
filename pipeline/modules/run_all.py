@@ -12,6 +12,9 @@ For every WAV in a folder, in a single pass:
   3. final-domain graph + cues   (modules/final_domain_visualizer.py)
   4. F_ToBI graph + annotation   (modules/ftobi_annotator.py)
   5. one Excel workbook with everything, one row per recording
+  6. token selection: keep / exclude / check, with the reason, for every token, following the
+     quality-control rules of the methodology (modules/selection.py; manual decisions are read
+     from manual_overrides.csv and never overwritten)
 
     python -m modules.run_all --folder data/wavs --out outputs
     python -m modules.run_all --folder data/wavs --out outputs --no-ftobi
@@ -22,6 +25,8 @@ Output layout
       intonasphere_results.xlsx   README / ALL_TOKENS / FINAL_DOMAIN / FTOBI_TOKENS /
                                   FTOBI_SYLLABLES / ALIGNMENT / PARAMETERS
       intonasphere_results.csv    the ALL_TOKENS sheet
+      intonasphere_selection.csv  the SELECTION sheet (decision and reason for every token)
+      manual_overrides.csv        your manual decisions (created empty once, never overwritten)
       final_domain/               x_final_domain.png, x_cues.TextGrid, final_domain_cues.xlsx
       ftobi/                      x_ftobi.png, x_ftobi.TextGrid, ftobi_annotations.xlsx,
                                   ftobi_praat_ranges.csv  (open with praat/check_ftobi.praat)
@@ -47,13 +52,15 @@ from typing import Dict, List, Optional, Tuple
 
 import pandas as pd
 
-from .final_domain_visualizer import (HAVE_PARSELMOUTH, load_wav, adaptive_pitch, process_token,
+from .final_domain_visualizer import (RESCUE_FLOOR_HZ, RESCUE_MAX_JUMP_ST, RESCUE_CONTEXT_S, RESCUE_MIN_COVERAGE,
+                                      HAVE_PARSELMOUTH, load_wav, adaptive_pitch, process_token,
                                       write_praat_check)
 from .ftobi_annotator import FToBIConfig, annotate, write_tables
 from .auto_align import ensure_alignments
 from .pitch_range import plan_ranges
 from .dataset_sheet import (DATASET_COLUMNS, load_speakers, dataset_row, codebook_df)
 from .i18n import t as tr, add_lang_option
+from . import selection as selection_rule
 
 SHARED = ["TOKEN_ID", "SPEAKER_ID", "SENTENCE_ID", "AUDIO_FILE", "PITCH_ENGINE", "PITCH_FLOOR_HZ", "PITCH_CEILING_HZ"]
 
@@ -69,6 +76,16 @@ README_ROWS = [
     ("FTOBI_SYLLABLES", "Every syllable with its cues and the decision taken (evidence for the F_ToBI labels)."),
     ("ALIGNMENT", "Where each TextGrid came from (your TextGrid, WebMAUS with your text / PFC text / speech recognition)."),
     ("PARAMETERS", "Every threshold used in this run, so the run can be repeated exactly."),
+    ("SELECTION", "Keep / exclude decision and its reason for every token (and every planned speaker x sentence "
+                  "without a recording). SELECTION_DECISION = your MANUAL_DECISION if you gave one, else AUTO_DECISION."),
+    ("TOKEN_FLOW", "Tokens per decision, by sentence; speakers in the complete-case set (Q1-Q3) and the RQ4 set (S4)."),
+    ("TOKEN_FLOW_BY_SITE", "Included, flagged, tune-only, excluded and pending tokens by site and sentence, with the "
+                           "re-tracked (low floor) and creaky final syllables."),
+    ("Tune vs measures", "USE_FOR_TUNE = yes for Include and 'Include – tune only' (creaky or low ending that can be "
+                         "labelled); USE_FOR_MEASURES = yes for Include only. SENSITIVITY_SET = Include, not flagged, "
+                         "not re-tracked: run the main analyses again on it."),
+    ("Manual decisions", "Edit manual_overrides.csv (TOKEN_ID, CHECKED, MANUAL_DECISION, MANUAL_NOTE), then "
+                         "python -m modules.selection --results <this workbook> to update the decisions without re-measuring."),
     ("Verification", "Open ftobi/*_ftobi.TextGrid with praat/check_ftobi.praat; then python -m modules.validate_ftobi."),
     ("Labels", "F_ToBI labels are PROPOSALS. A '?' marks a low-confidence label: check those first."),
 ]
@@ -96,7 +113,8 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
         asr_model: str = "small", svg: bool = False, speakers_file: Optional[Path] = None,
         age_tie: str = "Older", speaker_fixes: Optional[Dict[str, str]] = None,
         speakers_sheet: Optional[str] = None, pitch_method: str = "speaker",
-        first_pass_by_sex: bool = True, realign: bool = False, measure_domain: str = "final") -> pd.DataFrame:
+        first_pass_by_sex: bool = True, realign: bool = False, measure_domain: str = "final",
+        overrides_file: Optional[Path] = None, plan_s4: bool = True) -> pd.DataFrame:
     cfg = cfg or FToBIConfig()
     folder, out = Path(folder), Path(out)
     ftobi_note = ""
@@ -240,11 +258,12 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
         all_df["CONTOUR_VS_BOUNDARY_TONE"] = all_df.apply(agree, axis=1)
     first = ["TOKEN_ID", "SPEAKER_ID", "SENTENCE_ID", "AUDIO_FILE", "ALIGNMENT_SOURCE", "TEXT_SOURCE",
              "FINAL_DOMAIN_STATUS", "CONTOUR_CLASS", "FINAL_SLOPE_ST", "F0_CHANGE_ST", "FINAL_SYLLABLE_DURATION",
-             "QC_OCTAVE_JUMP", "FINAL_VOWEL_F0_COVERAGE", "QC_FINAL_VOWEL_LOW_F0", "FTOBI_STATUS", "NUCLEAR", "CONTOUR_VS_BOUNDARY_TONE", "AP_PHRASING", "BREAKS", "TONES", "N_UNCERTAIN",
+             "QC_OCTAVE_JUMP", "FINAL_VOWEL_F0_COVERAGE", "QC_FINAL_VOWEL_LOW_F0", "LOW_FLOOR_RESCUE", "CREAKY_FINAL", "RESCUE_NOTE", "FTOBI_STATUS", "NUCLEAR", "CONTOUR_VS_BOUNDARY_TONE", "AP_PHRASING", "BREAKS", "TONES", "N_UNCERTAIN",
              "NUC_EDGE_TONE", "NUC_EDGE_PREDICTED", "NUC_EDGE_TEST", "QC_WARNINGS",
              "FINAL_DOMAIN_FIGURE", "FTOBI_FIGURE"]
     all_df = all_df[[c for c in first if c in all_df.columns] + [c for c in all_df.columns if c not in first]]
-    params = [{"STEP": "run", "PARAMETER": "alignment mode", "VALUE": align + (" + realign (every file aligned with WebMAUS)" if realign else "")},
+    params = [{"STEP": "run", "PARAMETER": "input folder", "VALUE": str(folder)},
+              {"STEP": "run", "PARAMETER": "alignment mode", "VALUE": align + (" + realign (every file aligned with WebMAUS)" if realign else "")},
               {"STEP": "run", "PARAMETER": "WebMAUS language", "VALUE": language},
               *([{"STEP": "run", "PARAMETER": "F_ToBI", "VALUE": ftobi_note}] if ftobi_note else []),
               {"STEP": "pitch", "PARAMETER": "engine", "VALUE": "Praat (Parselmouth)" if HAVE_PARSELMOUTH else "built-in"},
@@ -254,6 +273,11 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
               {"STEP": "pitch", "PARAMETER": "first pass", "VALUE": "by sex: men 60-300 Hz, women 100-500 Hz, "
                "unknown 60-600 Hz" if first_pass_by_sex and speakers is not None else "60-600 Hz for everyone"},
               {"STEP": "final domain", "PARAMETER": "syllable tier", "VALUE": tier},
+              {"STEP": "final domain", "PARAMETER": "low-floor rescue", "VALUE":
+               f"when the final syllable has < 3 voiced frames or F0 on < {RESCUE_MIN_COVERAGE:.0%} of its vowel: "
+               f"re-track that syllable only with a {RESCUE_FLOOR_HZ:.0f} Hz floor and the speaker ceiling; "
+               f"accepted only if no jump >= {RESCUE_MAX_JUMP_ST:.0f} ST from {RESCUE_CONTEXT_S:.1f} s before the "
+               f"syllable (LOW_FLOOR_RESCUE); otherwise CREAKY_FINAL"},
               {"STEP": "final domain", "PARAMETER": "slope threshold (ST/s)", "VALUE": slope_threshold},
               {"STEP": "final domain", "PARAMETER": "measure domain", "VALUE":
                "final syllable + whole phrase (PHRASE_* columns)" if measure_domain == "both" else "final syllable only"}]
@@ -273,6 +297,13 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
                     "VALUE": ", ".join(f"{k} -> {v}" for k, v in sp_info["code_fixes"].items()) or "none"}]
     if not final_domain:
         ds_warn.append({"AUDIO_FILE": "(all)", "WARNING": "final-domain step off: CONTOUR_CLASS, FINAL_* and ALIGNMENT_TIME are empty"})
+    # token selection (quality control); manual decisions from the overrides file
+    ov_path = selection_rule.ensure_overrides_file(Path(overrides_file) if overrides_file else out / "manual_overrides.csv")
+    sel = selection_rule.select(ds, all_df, speakers, selection_rule.read_overrides(ov_path), plan_s4=plan_s4)
+    sel.to_csv(out / "intonasphere_selection.csv", index=False, encoding=CSV_ENCODING)
+    sel_flow, sel_site = selection_rule.token_flow(sel), selection_rule.token_flow_by_site(sel)
+    params += selection_rule.parameters_rows()
+    params.append({"STEP": "selection", "PARAMETER": "overrides file", "VALUE": str(ov_path)})
     with pd.ExcelWriter(out / "intonasphere_results.xlsx", engine="openpyxl") as xw:
         pd.DataFrame([(tr(k), tr(v)) for k, v in README_ROWS], columns=["SHEET / TOPIC", "DESCRIPTION"]).to_excel(xw, sheet_name="README", index=False)
         ds.to_excel(xw, sheet_name="DATASET", index=False)
@@ -284,6 +315,9 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
         if len(fd): fd.to_excel(xw, sheet_name="FINAL_DOMAIN", index=False)
         if len(ftdf): ftdf.to_excel(xw, sheet_name="FTOBI_TOKENS", index=False)
         if len(sdf): sdf.to_excel(xw, sheet_name="FTOBI_SYLLABLES", index=False)
+        sel.to_excel(xw, sheet_name="SELECTION", index=False)
+        sel_flow.to_excel(xw, sheet_name="TOKEN_FLOW", index=False)
+        sel_site.to_excel(xw, sheet_name="TOKEN_FLOW_BY_SITE", index=False)
         al_log.to_excel(xw, sheet_name="ALIGNMENT", index=False)
         pd.DataFrame(params).to_excel(xw, sheet_name="PARAMETERS", index=False)
         for ws in xw.book.worksheets:                     # readable column widths + frozen header
@@ -295,7 +329,9 @@ def run(folder: Path, out: Path, align: str = "any", final_domain: bool = True, 
     n = len(all_df)
     ok_fd = int((all_df.get("FINAL_DOMAIN_STATUS") == "completed").sum()) if "FINAL_DOMAIN_STATUS" in all_df else 0
     ok_ft = int((all_df.get("FTOBI_STATUS") == "completed").sum()) if "FTOBI_STATUS" in all_df else 0
-    print(tr('\nDone in {value:.0f} s: {n} recordings  |  final-domain graphs: {ok_fd}  |  F_ToBI graphs: {ok_ft}\n  -> {value2}', value=time.time() - t0, n=n, ok_fd=ok_fd, ok_ft=ok_ft, value2=out / 'intonasphere_results.xlsx'))
+    n_inc = int(sel["SELECTION_DECISION"].isin(selection_rule.USABLE_FOR_TUNE).sum())
+    n_tune = int(sel["SELECTION_DECISION"].eq(selection_rule.TUNE_ONLY).sum())
+    print(tr('\nDone in {value:.0f} s: {n} recordings  |  final-domain graphs: {ok_fd}  |  F_ToBI graphs: {ok_ft}  |  tokens included: {n_inc}, of which tune only: {n_tune} (see SELECTION / TOKEN_FLOW)\n  -> {value2}', value=time.time() - t0, n=n, ok_fd=ok_fd, ok_ft=ok_ft, n_inc=n_inc, n_tune=n_tune, value2=out / 'intonasphere_results.xlsx'))
     return all_df
 
 
@@ -329,12 +365,16 @@ def main():
                     help=tr('correct a speaker code in the table, e.g. --speaker-fix 81acc1=81aac1 (repeatable)'))
     ap.add_argument("--measure", choices=["final", "both"], default="final",
                     help=tr('final = final-syllable cues only (default); both = also measure the whole phrase (PHRASE_F0_ONSET/MAX/MIN/OFFSET_HZ, PHRASE_F0_RANGE_ST, PHRASE_F0_CHANGE_ST, PHRASE_SLOPE_ST)'))
+    ap.add_argument("--overrides", default=None,
+                    help=tr('CSV of manual token decisions (default: OUT/manual_overrides.csv, created empty if missing)'))
+    ap.add_argument("--no-plan-s4", action="store_true",
+                    help=tr('do not list a pending S4 row for speakers in the speaker table who have no S4 recording'))
     a = ap.parse_args()
     run(user_path(a.folder), user_path(a.out), a.align, not a.no_final_domain, not a.no_ftobi, FToBIConfig(),
         a.slope_threshold, a.tier, tuple(a.pitch_range) if a.pitch_range else None, a.language,
         a.asr_model, a.svg, user_path(a.speakers), a.age_tie,
         dict(f.split("=", 1) for f in a.speaker_fix), a.speakers_sheet, a.pitch_method,
-        not a.no_sex_first_pass, a.realign, a.measure)
+        not a.no_sex_first_pass, a.realign, a.measure, user_path(a.overrides), not a.no_plan_s4)
 
 
 if __name__ == "__main__":

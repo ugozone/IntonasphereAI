@@ -242,6 +242,65 @@ python -m modules.run_all --folder data/wavs --out outputs --speakers metadata/p
 - **Codes:** `--speaker-fix TABLE_CODE=CORRECT_CODE` corrects a code in the table (e.g. `--speaker-fix 81acc1=81aac1`). `metadata/pfc_speaker_table_corrected.xlsx` already includes this correction.
 - **No speaker table:** the demographic columns stay empty and everything else is still computed.
 
+## Token selection (which tokens are analysed)
+
+Every run also decides, for every token, whether it is kept, and says why. The rules are the
+quality-control rules of the methodology; the thresholds are listed in PARAMETERS.
+
+| Decision | When |
+|---|---|
+| **Include – tune only** | (a) the final syllable has no usable F0 (no F0, or F0 on less than half of the final vowel), even after the low-floor re-tracking below: a low or creaky ending. The token is used for **tune choice** (the nuclear configuration can usually be labelled, typically L%) but **not for the F0 measures**. Record `Exclude` if the ending cannot be labelled either |
+| **Exclude** | (c) the final word group (*à Beaulieu*, *grand honneur*, *visites officielles*, *grand émoi*) is missing, repeated, or contains a hesitation or self-repair, because the nuclear configuration is realised on exactly that stretch |
+| **Check by listening** | (b) articulation rate below 2 syllables per second: the file may contain more than the sentence. Listen, then record Include or Exclude |
+| **Include** | everything else. Hesitations earlier in the sentence are noted but do not exclude the token |
+| **Include, FLAGGED = yes** | kept, but marked for the sensitivity analysis: final-syllable F0 re-tracked with a lower floor (`LOW_FLOOR_RESCUE`), an F0 jump of 7 ST or more, a final syllable over 600 ms, or a contour class that disagrees with the proposed boundary tone |
+| **Repair, then reassess** | no TextGrid, or the final-domain analysis failed |
+| **Pending – no data** | a speaker in the speaker table has no recording of that sentence (Q1–Q3, and S4 unless `--no-plan-s4`) |
+| **Pending – metadata** | the speaker is not in the speaker table |
+
+**Low or creaky endings.** The speaker's pitch range (floor 0.75 × Q25 of that speaker's F0) can sit above a low final F0, which is then lost. When the final syllable has fewer than 3 voiced frames, or F0 on less than half of its vowel, the pipeline tracks **that syllable only** again with a 50 Hz floor and the same ceiling. The new values are accepted only if they continue the pitch line before them, with no jump of 7 ST or more (from 0.3 s before the syllable to its end); the token is then included and flagged, `LOW_FLOOR_RESCUE = yes`. Otherwise `CREAKY_FINAL = yes` and the token is "Include – tune only". A sudden drop to half the frequency is the typical sign of creak (period doubling), not of a real fall, so it is not measured. Leaving these tokens out altogether would remove mostly falling endings and bias the tune counts towards rises, unevenly across sites; keeping them for tune choice only avoids that.
+
+- **SELECTION sheet** (also `outputs/intonasphere_selection.csv`): the decision and reason for each token, with `USE_FOR_TUNE` (Include and tune only), `USE_FOR_MEASURES` (Include only), `LOW_FLOOR_RESCUE`, `CREAKY_FINAL`, `COMPLETE_CASE_SET` (all three questions usable for tune), `RQ4_SET` (S4 and at least one question usable for tune) and `SENSITIVITY_SET` (Include, not flagged, not re-tracked: run the main analyses again on it).
+- **TOKEN_FLOW** and **TOKEN_FLOW_BY_SITE** sheets: how many tokens were kept, flagged, kept for tune only, excluded or are pending, by sentence and by site, with the re-tracked and creaky final syllables per site.
+- **Your decisions** go in `outputs/manual_overrides.csv` (columns `TOKEN_ID, CHECKED, MANUAL_DECISION, MANUAL_NOTE`). It is created empty once and never overwritten. `MANUAL_DECISION` can be `Include`, `Tune only`, `Exclude`, or e.g. `Not available` for an S4 that does not exist; it replaces the automatic decision.
+- **After editing the overrides file**, update the decisions without measuring anything again:
+
+```bash
+python -m modules.selection --results outputs/intonasphere_results.xlsx
+```
+
+The final-word-group check reads the word tier of the TextGrid, so it can only see hesitations that are transcribed. TextGrids made by WebMAUS from the PFC text contain the text, not what the reader said; `TRANSCRIPT_SOURCE` says which kind each token has.
+
+### Checking the listed tokens in Praat
+
+Some decisions need your ears and eyes. A script opens those tokens in Praat one at a time, zoomed to the end of the sentence with the pitch range set to 50–500 Hz, and writes your decision for you.
+
+1. Make the list (in Terminal, in the `pipeline` folder):
+
+   ```bash
+   python -m modules.review_list --results outputs/intonasphere_results.xlsx --folder data/wavs
+   ```
+
+   It lists four checks: **1** "tune only" tokens (low or creaky ending: can you label the nuclear configuration? check the final-syllable boundary too); **2** tokens to check by listening; **3** included tokens whose TextGrid WebMAUS made from the PFC text (listen to the final word group); **4** included tokens whose final F0 was re-tracked with a 50 Hz floor (does the new pitch line follow the voice?). `--tasks 1,2` lists only some of them. Tokens already marked `CHECKED = yes` are left out.
+2. In Praat: **Open → Open Praat script…** `praat/review_tokens.praat`, then **Run**. Give it `outputs/review_list.tsv` and `outputs/manual_overrides.csv`.
+3. For each token, choose **Include**, **Tune only** (the ending can be labelled but not measured), **Exclude**, **TextGrid corrected** (after moving a boundary in the editor; the TextGrid is saved and a copy of the original kept in `outputs/review_backups/`), **Cut the noise after the last word** (when the file goes on after the sentence with breath or room noise: drag the end of the last word to where the voice stops, then choose this; the recording and the TextGrid are cut 0.05 s after that point, after copies of both are saved in `outputs/review_backups/`), or **Not sure**, add a note if you like, and click **Save & next**. **Stop** ends the session; run the script again later to continue where you stopped.
+4. Then update the decisions with `python -m modules.selection --results outputs/intonasphere_results.xlsx`, or run `run_all` again (same `--out`) if you corrected a TextGrid.
+
+### Correcting the F_ToBI annotation and the alignment by hand
+
+Every token used for tune choice is corrected by hand: tones, break indices, AP / ip / IP and the word, syllable and phone boundaries. The script works on copies, so the program's proposals are kept and a new run cannot erase your work.
+
+1. Make the token list (in Terminal, in the `pipeline` folder), with your results folder and the folder of the recordings:
+
+   ```bash
+   python -m modules.ftobi_check_list --out outputs --folder data/wavs
+   ```
+
+   It writes `outputs/ftobi_check_list.tsv`: the tokens with `USE_FOR_TUNE = yes`, in the order Q1, Q2, Q3, S4.
+2. Copy `praat/ftobi_full_check.praat` into the results folder, next to `ftobi_check_list.tsv`. In Praat: **Open → Open Praat script…**, then **Run**, and choose a sentence (or all).
+3. Each token opens with its sound and its F_ToBI tiers (1 tones, 2 words, 3 breaks, 4 AP, 5 ip, 6 IP, 7 syllables, 8 phones), with the speaker's pitch range. Correct the tiers in the editor, then click **Done, next**, **Cannot label**, or **Stop for now**. Every button saves your copy first; **Stop for now** reopens the same token next time.
+4. Your corrected TextGrids are in `outputs/ftobi_hand/` (`<name>_ftobi_hand.TextGrid`), and `outputs/ftobi_hand/ftobi_full_log.csv` lists the finished tokens. The pipeline never writes to `ftobi_hand/`; keep a backup of it.
+
 ## The separate commands still work
 
 | Command | Does |
@@ -275,6 +334,70 @@ Notes:
 - **Files open in Excel:** close `intonasphere_results.xlsx` (and the CSVs) before running again. Windows locks open files, and the pipeline stops at the start and names them, so a long run is never lost at the end.
 - **CSV files:** they are saved as UTF-8 with a byte-order mark, so Excel on Windows shows accents and IPA symbols correctly.
 - **Praat scripts:** they work the same in Praat for Windows. In the script forms you can paste folder paths with either `\` or `/`.
+
+## The Praat scripts and how to open them from the terminal
+
+All scripts are in `praat/`. Each one has a French version ending in `_fr.praat`, except `review_tokens` and `ftobi_full_check`.
+
+| Script | What it does | What it reads |
+|---|---|---|
+| `ftobi_full_check.praat` | Full hand correction of the F_ToBI tiers and the word, syllable and phone boundaries, one token at a time, on copies saved in `ftobi_hand/` | `ftobi_check_list.tsv` (made by `modules.ftobi_check_list`) |
+| `review_tokens.praat` | Checks the tokens listed for review and writes your decision (Include, Tune only, Exclude, ...) | `review_list.tsv` (made by `modules.review_list`) |
+| `check_ftobi.praat` | Opens each F_ToBI proposal with its sound and saves your correction as `<name>_checked.TextGrid` | the `ftobi/` folder of a run |
+| `draw_ftobi.praat` | Draws the F_ToBI figure (F0 track above the tiers) and saves it as a 300 dpi PNG | `ftobi/` (proposals or `_checked` files) |
+| `draw_final_domain.praat` | Draws the final-domain figure measured by Praat itself and saves it as a 300 dpi PNG | `final_domain_praat_check.csv` and `x_cues.TextGrid` |
+| `verify_final_domain.praat` | Measures every final-syllable value again in Praat and puts it next to IntonaSphere's value | `final_domain_praat_check.csv` |
+
+**Opening a script from the terminal.** The script opens in a Praat script window; press **Run** there (or **Ctrl/Cmd + R**). Praat must be installed first (praat.org).
+
+macOS (Terminal):
+
+```bash
+cd ~/IntonasphereAI/pipeline
+open -a Praat praat/check_ftobi.praat
+```
+
+If Praat is not in `Applications`, or `open -a` does not find it, call it by its full path:
+
+```bash
+/Applications/Praat.app/Contents/MacOS/Praat --open praat/check_ftobi.praat
+```
+
+Windows (PowerShell). Change the path to where your `Praat.exe` is (often the Desktop or `C:\Program Files\Praat`):
+
+```
+cd C:\Users\yourname\IntonasphereAI\pipeline
+& "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi.praat
+```
+
+Windows (Command Prompt):
+
+```
+cd C:\Users\yourname\IntonasphereAI\pipeline
+start "" "C:\Program Files\Praat\Praat.exe" --open praat\check_ftobi.praat
+```
+
+Change `check_ftobi.praat` to the script you need.
+
+**`ftobi_full_check.praat` is the exception:** it reads `ftobi_check_list.tsv` from its own folder, so copy it into the results folder and open it there. macOS:
+
+```bash
+cd ~/IntonasphereAI/pipeline
+python3 -m modules.ftobi_check_list --out ~/Desktop/pfc_results --folder ~/Desktop/pfc_all
+cp praat/ftobi_full_check.praat ~/Desktop/pfc_results/
+open -a Praat ~/Desktop/pfc_results/ftobi_full_check.praat
+```
+
+Windows (PowerShell):
+
+```
+cd C:\Users\yourname\IntonasphereAI\pipeline
+python -m modules.ftobi_check_list --out "~/Desktop/pfc_results" --folder "~/Desktop/pfc_all"
+copy praat\ftobi_full_check.praat $HOME\Desktop\pfc_results\
+& "C:\Program Files\Praat\Praat.exe" --open $HOME\Desktop\pfc_results\ftobi_full_check.praat
+```
+
+Keep a copy of `ftobi_hand/` somewhere safe: it holds your hand corrections.
 
 ## Checking the results in Praat
 
