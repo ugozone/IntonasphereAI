@@ -12,11 +12,29 @@ One package with everything; it replaces all earlier zips.
 | `python3 -m modules.review_list --results O/intonasphere_results.xlsx --folder F` + Praat: `praat/review_tokens.praat` | Lists the tokens to check by ear and eye, then opens them in Praat one at a time and writes your decisions. |
 | `python3 -m modules.selftest --folder test_data` | Tests the installation on your computer. |
 | `python3 -m modules.validate_ftobi --auto O/ftobi --checked O/ftobi` | Measures agreement between the F_ToBI proposals and an annotator's corrections. |
+| `python3 -m modules.validate_hand --results O --hand validation_hand.csv` | Compares the tool with hand measurements of a validation sample: boundary differences in ms, F0 differences in semitones, contour agreement with kappa (5 and 3 classes), and checks for likely entry errors before the figures are reported. |
 | `python3 -m modules.segment_media --media film.mp4 --srt film.srt --out F` | Cuts a long recording (audio or video) into one WAV + .txt per phrase, ready for `run_all`. Times from a CSV, subtitles, a TextGrid, an IntonaSphere transcript, or speech recognition. |
 | `python3 -m modules.run_all ... --measure both` | Also measures the whole phrase (PHRASE_* columns: onset, offset, max, min, mean, range, change, slope), not only the final syllable. |
 | `python3 -m modules.coding_table --results R1 R2 --design d.csv --corrections c.csv --out t.xlsx` | Builds one coding table from one or more runs: study design + measures + semitone formulas, values to check in Praat in orange, hand corrections in blue and logged. `--design-by question` for PFC. |
 | `python3 install.py [--lang en|fr] [--yes] [--with-asr]` | Installs everything in English or French, remembers the language for every command, runs the self-test. Any command takes `--lang en` or `--lang fr`. |
 | Praat: `praat/verify_final_domain.praat`, `draw_final_domain.praat`, `draw_ftobi.praat`, `check_ftobi.praat` (French: `*_fr.praat`) | Re-measure the values in Praat, draw both graphs in Praat, and correct the F_ToBI proposals. |
+| Praat: `praat/validation_hand_measurements.praat`, `open_validation_token.praat` (French: `*_fr.praat`) | Measure a validation sample by hand, blind to the tool, for `validate_hand`; reopen any measured token to re-check it. |
+
+## Added on 25 December 2026: other languages
+
+- **`--language`** now sets speech recognition as well as WebMAUS (e.g. `deu-DE`, `spa-ES`); before, speech recognition was always French. See README.md, "Other languages".
+- **PFC sentence lookup** by file name is used only when the language is French.
+- **F_ToBI is switched off** for other languages, since its categories describe French; the PARAMETERS sheet records it. The final-domain cues and contour classes are still computed.
+- **Final-vowel check:** German vowels (long, lax, diphthongs) added beside the French ones; Spanish vowels were already covered. The backup syllabifier knows them too.
+- **Self-test:** a new step checks the language codes, the French-only PFC lookup and the German and Spanish final vowels.
+
+## Added on 24 December 2026: validation against hand measurements
+
+- **`modules.validate_hand`:** matches a hand-measurement CSV to the results by `TOKEN_ID` and reports the final-syllable boundary differences, the F0 differences at the syllable start and end, and contour agreement with Cohen's kappa, for the whole sample and for each sentence, with the confusion table and the agreement between the ear's label and the track's label in the notes. Writes `validation_hand_report.txt`, `validation_hand_compare.xlsx` and `.csv`. See README.md, "Validating against hand measurements".
+- **Checks before reporting:** a saved contour label that differs from the note's `ear:` label, hand and tool F0 more than 3 ST apart, tokens missing from the results, no syllable or contour label; F0 at the speaker's floor and tokens with no measurable F0 for information. They flag only; the hand CSV is never changed.
+- **Praat scripts:** `praat/validation_hand_measurements.praat` measures the sample by hand, blind to the tool (empty TextGrid, speaker's range set, stop and resume); `praat/open_validation_token.praat` reopens any measured token from a list to re-check it. French: `*_fr.praat`.
+- **Self-test:** a new step runs `validate_hand` on a synthetic hand CSV made from the test run and checks that a planted F0 typo is flagged.
+- **French:** every new message is in `messages/fr.json`; the French README has the same section.
 
 ## Added on 5 November 2026
 

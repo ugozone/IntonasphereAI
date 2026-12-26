@@ -23,8 +23,9 @@ WebMAUS (BAS Web Services, Schiel 1999; Kisler, Reichel & Schiel 2017)
              -> ORT-MAU, KAN-MAU, KAS-MAU, MAU, MAS, TRN (the tiers your files have)
     fallback runMAUSBasic, LANGUAGE=fra-FR -> ORT-MAU, KAN-MAU, MAU; the syllable tier
              (MAS) is then built here from the MAU phones (maximal-onset rule, below)
-The language is ALWAYS sent as French (fra-FR), which prevents the German-model
-alignment found in 64aab1tw1. Results are cached: a TextGrid already produced in
+The language is French (fra-FR) unless --language says otherwise (e.g. deu-DE for German,
+spa-ES for Spanish); naming it explicitly prevents the German-model alignment found in
+64aab1tw1. The PFC sentence lookup by file name is used only for French. Results are cached: a TextGrid already produced in
 the alignment folder is reused, so a second run makes no new requests.
 
 Terms: the BAS services are free for academic, non-profit research; a sound file
@@ -32,7 +33,8 @@ is uploaded to the BAS server in Munich (kept there for 24 h). Make sure that is
 compatible with the PFC data-use conditions.
 
 Speech recognition (only for non-PFC files without a text file) uses faster-whisper,
-as transcriber.py in the repository does, with language=fr and NO prompt (a prompt
+as transcriber.py in the repository does, in the alignment language (fr for fra-FR, de for
+deu-DE, es for spa-ES, ...; automatic detection for a language not in ASR_LANGUAGE) and NO prompt (a prompt
 containing the PFC sentences would push the recognizer to "hear" them). The
 transcript is saved as x.asr.txt: correct it, rename it x.txt, and rerun - the
 corrected text then takes priority.
@@ -97,25 +99,40 @@ def read_txt(p: Path) -> str:
     return ""
 
 
-def asr_text(wav: Path, model_size: str = "small") -> str:
-    """French transcription with faster-whisper (no prompt, deterministic decoding)."""
+# WebMAUS language code (ISO 639-3 + region) -> Whisper language code (ISO 639-1)
+ASR_LANGUAGE = {"fra": "fr", "deu": "de", "gsw": "de", "spa": "es", "cat": "ca", "ita": "it", "por": "pt",
+                "eng": "en", "nld": "nl", "pol": "pl", "ron": "ro", "rus": "ru", "hun": "hu", "fin": "fi",
+                "swe": "sv", "nor": "no", "dan": "da", "ell": "el", "tur": "tr", "jpn": "ja", "kat": "ka"}
+
+
+def asr_language(language: str) -> Optional[str]:
+    """'fra-FR' -> 'fr', 'deu-DE' -> 'de', 'spa-ES' -> 'es'; None (automatic detection) if unknown."""
+    return ASR_LANGUAGE.get((language or "").split("-")[0].lower())
+
+
+def is_french(language: str) -> bool:
+    return (language or "fra-FR").lower().startswith("fra")
+
+
+def asr_text(wav: Path, model_size: str = "small", language: str = "fra-FR") -> str:
+    """Transcription with faster-whisper in the alignment language (no prompt, deterministic decoding)."""
     try:
         from faster_whisper import WhisperModel  # type: ignore
     except Exception as e:  # pragma: no cover
         raise RuntimeError("speech recognition needs faster-whisper (pip install faster-whisper); "
                            "or put the sentence in a .txt file next to the WAV") from e
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(str(wav), language="fr", beam_size=10, best_of=5, temperature=0.0,
+    segs, _ = model.transcribe(str(wav), language=asr_language(language), beam_size=10, best_of=5, temperature=0.0,
                                vad_filter=True, condition_on_previous_text=False)
     return " ".join(s.text.strip() for s in segs).strip()
 
 
-def known_text(wav: Path) -> Tuple[str, str]:
-    """The text that would be used without speech recognition: your .txt, else the PFC sentence."""
+def known_text(wav: Path, language: str = "fra-FR") -> Tuple[str, str]:
+    """The text that would be used without speech recognition: your .txt, else the PFC sentence (French only)."""
     for cand in (wav.with_suffix(".txt"), wav.with_suffix(".TXT")):
         if cand.exists():
             return read_txt(cand), "user_txt"
-    t = pfc_text(wav)
+    t = pfc_text(wav) if is_french(language) else None
     return (t, "pfc_texte_lu") if t else ("", "")
 
 
@@ -124,12 +141,12 @@ def _same_text(a: str, b: str) -> bool:
     return norm(a) == norm(b)
 
 
-def get_text(wav: Path, mode: str, asr_model: str) -> Tuple[str, str]:
-    """Priority: x.txt written by the user > PFC question > speech recognition."""
+def get_text(wav: Path, mode: str, asr_model: str, language: str = "fra-FR") -> Tuple[str, str]:
+    """Priority: x.txt written by the user > PFC question (French only) > speech recognition."""
     for cand in (wav.with_suffix(".txt"), wav.with_suffix(".TXT")):
         if cand.exists():
             return read_txt(cand), "user_txt"
-    t = pfc_text(wav)
+    t = pfc_text(wav) if is_french(language) else None
     if t:
         return t, "pfc_texte_lu"
     if mode != "any":
@@ -137,7 +154,7 @@ def get_text(wav: Path, mode: str, asr_model: str) -> Tuple[str, str]:
     asr_file = wav.with_suffix(".asr.txt")
     if asr_file.exists():
         return read_txt(asr_file), "asr (cached)"
-    t = asr_text(wav, asr_model)
+    t = asr_text(wav, asr_model, language)
     asr_file.write_text(t + "\n", encoding="utf-8")
     return t, "asr"
 
@@ -231,7 +248,10 @@ def webmaus(wav: Path, text: str, dest: Path, language: str = "fra-FR", timeout:
 # 3. Syllable tier from MAU phones (used only when WebMAUS returns no MAS tier)
 # ---------------------------------------------------------------------------
 V = {"i", "e", "E", "a", "A", "O", "o", "u", "y", "2", "9", "@", "e~", "a~", "o~", "9~",
-     "ɛ", "ɑ", "ɔ", "ø", "œ", "ə", "ɛ̃", "ɑ̃", "ɔ̃", "œ̃"}
+     "ɛ", "ɑ", "ɔ", "ø", "œ", "ə", "ɛ̃", "ɑ̃", "ɔ̃", "œ̃",
+     # German (deu-DE) SAMPA: long and lax vowels, schwa-like 6, diphthongs; Spanish uses a e i o u
+     "a:", "e:", "E:", "i:", "o:", "u:", "y:", "2:", "I", "U", "Y", "6", "aI", "aU", "OY",
+     "ɪ", "ʊ", "ʏ", "ɐ"}
 GLIDES = {"j", "w", "H", "ɥ"}
 LIQUIDS = {"l", "R", "r", "ʁ"}
 OBSTRUENTS = {"p", "b", "t", "d", "k", "g", "ɡ", "f", "v"}
@@ -331,7 +351,7 @@ def ensure_alignments(folder: Path, align_dir: Path, mode: str = "any", language
         if cached.exists():
             used_txt = align_dir / f"{w.stem}.txt"          # the text WebMAUS was given for this alignment
             used = read_txt(used_txt) if used_txt.exists() else ""
-            cur, cur_src = known_text(w)
+            cur, cur_src = known_text(w, language)
             if cur_src == "user_txt" and used and _same_text(used, cur) is False and mode != "none":
                 log(f"  {w.name}: your .txt changed since it was aligned -> aligning again")
             else:
@@ -342,7 +362,7 @@ def ensure_alignments(folder: Path, align_dir: Path, mode: str = "any", language
             results.append(AlignResult(w, None, status="skipped", message="no TextGrid (alignment off)"))
             continue
         try:
-            text, src = get_text(w, mode, asr_model)
+            text, src = get_text(w, mode, asr_model, language)
         except RuntimeError as e:
             results.append(AlignResult(w, None, status="failed", message=str(e), user_textgrid=tg))
             continue

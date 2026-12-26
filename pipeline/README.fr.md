@@ -170,6 +170,35 @@ Les deux analyses décrivent la fin de la question de deux façons différentes.
 
 Une petite montée lente peut donc compter comme « rise » dans l'une et comme plate, marquée « ? », dans l'autre. Cette colonne indique `agree`, `agree (F_ToBI label uncertain)` ou `… : check`. Regardez les lignes `check` dans Praat.
 
+## Valider par des mesures manuelles
+
+Pour indiquer à quel point l'outil s'approche d'un phonéticien, mesurez à la main dans Praat un échantillon aléatoire d'énoncés, sans voir les valeurs de l'outil, avec `praat/validation_hand_measurements_fr.praat`. Il ouvre chaque son avec un TextGrid vide, règle la plage de F0 du locuteur et écrit une ligne CSV par énoncé et un `<TOKEN_ID>_hand.TextGrid` ; vous pouvez arrêter et reprendre. Son fichier d'échantillon est un CSV avec `TOKEN_ID, SENTENCE_ID, SITE_ID, PITCH_FLOOR_HZ, PITCH_CEILING_HZ`. `validate_hand` compare ensuite les deux :
+
+```bash
+python3 -m modules.validate_hand --results ~/Desktop/pfc_results \
+    --hand ~/Desktop/pfc_results/validation_hand/validation_hand.csv
+```
+
+- Le CSV manuel contient `TOKEN_ID` (par ex. `64aab1tw_Q1`, comme dans les résultats), `SYLL_START_S`, `SYLL_END_S`, `F0_START_HZ`, `F0_END_HZ` et `CONTOUR_HAND` (fall, rise, plateau, rise-fall ou fall-rise) ; `SENTENCE_ID`, `PITCH_FLOOR_HZ` et `NOTE` sont utilisés s'ils sont présents. Une F0 de 0 signifie qu'aucune F0 n'est mesurable à la main : l'énoncé est exclu des seules mesures de F0.
+- Pour tout l'échantillon et pour chaque phrase : l'écart au début et à la fin de la syllabe finale (médiane en ms, part à 20 et 50 ms ou moins), l'écart de F0 au début et à la fin de la syllabe (médiane en demi-tons, part à 1 et 2 ST ou moins), et l'accord sur le contour avec le kappa de Cohen pour 5 classes et pour 3 (rise-fall compté comme fall, fall-rise comme rise), avec la table de confusion. Une note qui commence par `ear: X; track: Y; ...` donne aussi l'accord entre l'étiquette de l'oreille et la lecture de la courbe par l'annotateur.
+- **Vérifications avant de publier les chiffres** (feuille CHECKS) : une étiquette de contour enregistrée qui diffère de l'étiquette `ear:` de la note, une F0 manuelle à plus de 3 ST de celle de l'outil (`--f0-flag` ; faute de frappe, erreur d'octave ou autre point de mesure), un énoncé absent des résultats, une syllabe ou une étiquette de contour manquante. Une F0 au plancher du locuteur et les énoncés sans F0 mesurable sont listés pour information. Rien n'est modifié : revérifiez un énoncé signalé avec `praat/open_validation_token_fr.praat` (choisi dans une liste ; il ouvre le son, votre TextGrid et la plage du locuteur, centrés sur la syllabe finale), corrigez vous-même le CSV manuel et relancez la commande.
+- Sorties, à côté du CSV manuel (ou dans `--out`) : `validation_hand_report.txt`, `validation_hand_compare.xlsx` (SUMMARY, CONFUSION_5, CONFUSION_3, TOKENS, CHECKS) et `validation_hand_compare.csv`. `--ms` et `--st` changent les tolérances.
+
+## Autres langues
+
+Les étapes de mesure ne dépendent pas du français : la recherche de la syllabe finale, la plage de F0 en deux passes, les indices, les classes de contour et les vérifications fonctionnent de la même façon pour toute langue. Choisissez la langue d'alignement avec `--language` :
+
+```bash
+python3 -m modules.run_all --folder data/wavs --out outputs --language spa-ES
+```
+
+- `--language` prend un code WebMAUS, par ex. `fra-FR` (par défaut), `deu-DE` (allemand), `spa-ES` (espagnol), `ita-IT`, `eng-US`. La reconnaissance de la parole utilise la même langue.
+- Donnez à chaque enregistrement un fichier `.txt` avec les mots prononcés, ou vos propres TextGrids (WebMAUS, MFA, SPPAS) avec un tier de syllabes. La recherche des phrases PFC par nom de fichier ne sert que pour le français.
+- **F_ToBI est désactivé** pour les autres langues, car ses catégories décrivent le français ; la feuille PARAMETERS l'indique. Les indices et les classes de contour sont quand même calculés.
+- La vérification de la voyelle finale (craquement, F0 sous le plancher) reconnaît les voyelles du français, de l'allemand et de l'espagnol. Pour une autre langue, vérifiez la colonne `FINAL_VOWEL`.
+- Si WebMAUS ne peut pas construire le tier de syllabes, le découpage de secours suit les règles d'attaque du français : vérifiez le tier MAS dans Praat.
+- Les seuils (comme la pente de 1,5 ST/s) ont été validés sur le français. Avant de publier des résultats pour une autre langue, mesurez un échantillon à la main et lancez `validate_hand` (voir plus haut). Le script Praat de mesure manuelle nomme les phrases PFC : remplacez-les par les vôtres.
+
 ## Plage de F0 (comment la F0 est détectée)
 
 La plage est fixée en deux passes, d'après De Looze & Hirst (2008) :
