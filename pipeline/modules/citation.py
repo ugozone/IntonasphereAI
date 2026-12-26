@@ -11,9 +11,9 @@ from .i18n import t as tr
 
 CITATION_APA = (
     "Okoroji, J. U. (2026). IntonaSphere AI: A transcription and Praat-based prosody "
-    "analysis toolkit (Version 0.3.0) [Computer software]. Department of Modern Languages "
+    "analysis toolkit (Version 0.3.1) [Computer software]. Department of Modern Languages "
     "and Classics, Barefield College of Arts and Sciences, The University of Alabama; "
-    "Zenodo. https://doi.org/10.5281/zenodo.25650635"
+    "Zenodo. https://doi.org/10.5281/zenodo.23290622"
 )
 
 

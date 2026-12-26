@@ -20,6 +20,12 @@ One package with everything; it replaces all earlier zips.
 | Praat: `praat/verify_final_domain.praat`, `draw_final_domain.praat`, `draw_ftobi.praat`, `check_ftobi.praat` (French: `*_fr.praat`) | Re-measure the values in Praat, draw both graphs in Praat, and correct the F_ToBI proposals. |
 | Praat: `praat/validation_hand_measurements.praat`, `open_validation_token.praat` (French: `*_fr.praat`) | Measure a validation sample by hand, blind to the tool, for `validate_hand`; reopen any measured token to re-check it. |
 
+## Added on 26 December 2026: version 0.3.1, how to cite
+
+- **NOTICE** (top folder): copyright, affiliation and the citation; keep it with any copy you share.
+- **Every `run_all`** writes `CITATION.txt` to the output folder, prints the citation at the end, and adds it to the README and PARAMETERS sheets. The self-test ends with it too; the app shows it in the sidebar.
+- **The DOI** in every citation is now the "all versions" DOI, 10.5281/zenodo.23290622, which always opens the newest release.
+
 ## Added on 25 December 2026: other languages
 
 - **`--language`** now sets speech recognition as well as WebMAUS (e.g. `deu-DE`, `spa-ES`); before, speech recognition was always French. See README.md, "Other languages".
