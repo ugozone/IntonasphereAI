@@ -1,0 +1,43 @@
+{
+  "title": "IntonaSphere AI: A Transcription and Praat-Based Prosody Analysis Toolkit",
+  "upload_type": "software",
+  "description": "<p>IntonaSphere AI is an open-source Streamlit application and Python toolkit for research on intonation and prosody. It combines automatic speech transcription (faster-whisper), phonetic transcription, and Praat-based acoustic analysis through Parselmouth, and a command-line research pipeline: WebMAUS alignment, final-syllable acoustic cues with five contour classes, F_ToBI proposal TextGrids, rule-based token selection, a 50 Hz re-track of low or creaky endings, validation against blind hand measurements (agreement and Cohen's kappa), alignment in other languages, and Praat scripts that re-measure every value. Messages in English and French. No corpus data is included.</p><p>Author: Jamike Ugochukwu Okoroji, PhD Candidate (ABD), Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA.</p>",
+  "creators": [
+    {
+      "name": "Okoroji, Jamike Ugochukwu",
+      "affiliation": "Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "prosody",
+    "intonation",
+    "phonetics",
+    "Praat",
+    "Parselmouth",
+    "TextGrid",
+    "F0",
+    "speech transcription",
+    "Whisper",
+    "French",
+    "PFC corpus",
+    "interrogatives",
+    "F_ToBI",
+    "WebMAUS",
+    "forced alignment",
+    "Streamlit"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ugozone/IntonasphereAI",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://intonasphereai.org/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Developed for a PhD dissertation on French interrogative intonation in the PFC texte lu, Department of Modern Languages and Classics, The University of Alabama."
+}
