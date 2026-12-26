@@ -1,0 +1,27 @@
+IntonaSphere AI
+Copyright (c) 2026 Jamike Ugochukwu Okoroji
+Department of Modern Languages and Classics, Barefield College of Arts and Sciences,
+The University of Alabama, Tuscaloosa, Alabama, USA
+
+This software is released under the MIT License (see LICENSE). Please keep
+this NOTICE file with every copy or substantial portion of the software.
+
+HOW TO CITE
+
+If you use IntonaSphere AI or its results in published work (an article,
+thesis, dissertation, talk or poster), please cite it:
+
+  Okoroji, J. U. (2026). IntonaSphere AI: A transcription and Praat-based
+  prosody analysis toolkit (Version 0.3.0) [Computer software]. Department of
+  Modern Languages and Classics, Barefield College of Arts and Sciences, The
+  University of Alabama; Zenodo. https://doi.org/10.5281/zenodo.25650635
+
+BibTeX: see CITATION.bib. Machine-readable citation: CITATION.cff.
+
+IntonaSphere AI measures acoustics with Praat through Parselmouth. Please also
+cite Praat (Boersma & Weenink, https://www.praat.org) and Parselmouth (Jadoul,
+Thompson & de Boer, 2018, Journal of Phonetics 71, 1-15,
+https://doi.org/10.1016/j.wocn.2018.07.001).
+
+Corpus recordings and metadata (for example PFC) are not part of this software
+and remain under their own terms.
