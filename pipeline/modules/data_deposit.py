@@ -47,6 +47,9 @@ from .validate_hand import load_hand, compare
 from .i18n import t as tr, add_lang_option
 
 SOFTWARE_DOI = "10.5281/zenodo.23290623"
+AUTHOR_ROLE = "PhD Candidate (ABD)"
+AFFILIATION = ("Department of Modern Languages and Classics, Barefield College of Arts and Sciences, "
+               "The University of Alabama")
 DEFAULT_CORPUS = ("Durand, J., Laks, B., & Lyche, C. (2002). La phonologie du français contemporain: "
                   "usages, variétés et structure. In C. Pusch & W. Raible (Eds.), Romanistische "
                   "Korpuslinguistik: Korpora und gesprochene Sprache / Romance Corpus Linguistics: "
@@ -116,7 +119,8 @@ def _write_common(folder: Path, files: List[Dict], title: str, description: str,
                                                  "under the corpus owners' conditions.")
     (folder / "zenodo_metadata.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (folder / "README.md").write_text(
-        f"# {title}\n\n{description}\n\n{readme_body}\n\n"
+        f"# {title}\n\nPrepared by {creator.split(', ')[1] + ' ' + creator.split(', ')[0] if ', ' in creator else creator}, "
+        f"{AUTHOR_ROLE}, {affiliation}.\n\n{description}\n\n{readme_body}\n\n"
         f"## Licence and citation\n\n{lic_name} ({lic_url}). Non-commercial research and teaching only, "
         f"under the corpus owners' conditions. Cite the corpus:\n\n> {corpus}\n\nand the software:\n\n"
         f"> Okoroji, J. U. IntonaSphere AI. https://doi.org/{SOFTWARE_DOI}\n\n"
@@ -126,7 +130,7 @@ def _write_common(folder: Path, files: List[Dict], title: str, description: str,
 def run(results: Path, audio: Optional[Path], out: Path, hand: Optional[Path] = None,
         sample: Optional[Path] = None, license_id: str = "cc-by-nc-4.0", access_open: str = "open",
         access_audio: str = "restricted", creator: str = "Okoroji, Jamike Ugochukwu",
-        affiliation: str = "The University of Alabama", corpus: str = DEFAULT_CORPUS,
+        affiliation: str = AFFILIATION, corpus: str = DEFAULT_CORPUS,
         corpus_name: str = "PFC (Phonologie du Français Contemporain), texte lu",
         with_audio: bool = True, quiet: bool = False) -> Dict[str, int]:
     if license_id not in LICENSES:

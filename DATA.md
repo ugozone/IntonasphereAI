@@ -1,5 +1,7 @@
 # Data for the LSA 2027 study
 
+**Prepared by:** Jamike Ugochukwu Okoroji, PhD Candidate (ABD), Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, USA.
+
 **Status: not yet deposited.** The PFC recordings belong to the PFC project. Permission to share the material below has been requested from the PFC team; nothing will be uploaded before they agree, and this page will then give the dataset's DOI.
 
 This repository holds code only. It contains no PFC audio, TextGrids or corpus metadata, and `.gitignore` keeps WAV, TextGrid, CSV and Excel files out of it.

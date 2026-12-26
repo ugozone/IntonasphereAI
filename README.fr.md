@@ -69,7 +69,7 @@ Voir [`pipeline/README.fr.md`](pipeline/README.fr.md) pour toutes les options (`
 
 ## Comment citer
 
-**Auteur :** Jamike Ugochukwu Okoroji, Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, États-Unis.
+**Auteur :** Jamike Ugochukwu Okoroji, doctorant (ABD), Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, États-Unis.
 
 Si vous utilisez IntonaSphere AI dans vos recherches, merci de citer le logiciel. Le bouton **« Cite this repository »** de GitHub (barre latérale droite) donne les références APA et BibTeX tirées de [`CITATION.cff`](CITATION.cff) ; le BibTeX de l'outil et de ses principales dépendances se trouve aussi dans [`CITATION.bib`](CITATION.bib).
 

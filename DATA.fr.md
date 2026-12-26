@@ -1,5 +1,7 @@
 # Données de l'étude LSA 2027
 
+**Préparé par :** Jamike Ugochukwu Okoroji, doctorant (ABD), Department of Modern Languages and Classics, Barefield College of Arts and Sciences, The University of Alabama, Tuscaloosa, Alabama, États-Unis.
+
 **Statut : pas encore déposées.** Les enregistrements PFC appartiennent au projet PFC. L'autorisation de partager le matériel ci-dessous a été demandée à l'équipe PFC ; rien ne sera déposé avant son accord, et cette page donnera alors le DOI du jeu de données.
 
 Ce dépôt ne contient que du code. Il ne contient ni son, ni TextGrid, ni métadonnées PFC, et `.gitignore` en écarte les fichiers WAV, TextGrid, CSV et Excel.
