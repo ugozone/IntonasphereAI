@@ -10,16 +10,22 @@
   ],
   "license": "MIT",
   "keywords": [
-    "intonation",
     "prosody",
-    "French",
+    "intonation",
+    "phonetics",
     "Praat",
     "Parselmouth",
-    "WebMAUS",
+    "TextGrid",
+    "F0",
+    "speech transcription",
+    "Whisper",
+    "French",
+    "PFC corpus",
+    "interrogatives",
     "F_ToBI",
-    "PFC",
-    "speech analysis",
-    "phonetics"
+    "WebMAUS",
+    "forced alignment",
+    "Streamlit"
   ],
   "related_identifiers": [
     {
